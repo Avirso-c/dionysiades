@@ -1,0 +1,38 @@
+name: Qualification Nacre
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: source
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          npm ci --ignore-scripts --no-audit
+          python -m pip install Pillow==11.3.0 playwright==1.55.0
+          python -m playwright install --with-deps chromium
+          echo "CHROMIUM=$(python -c 'from playwright.sync_api import sync_playwright; print(sync_playwright().start().chromium.executable_path)')" >> "$GITHUB_ENV"
+      - run: bash audits/ci.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-nacre
+          path: |
+            source/audits/*.txt
+            source/audits/*.sha256
+            source/audits/accueil.png
