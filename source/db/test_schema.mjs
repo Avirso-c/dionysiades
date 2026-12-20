@@ -60,9 +60,12 @@ await t('concurrence et suppression payée',async()=>{
  await refuse(en(O,'update articles set vente_prix=7'),'débit sans trace');
 });
 await t('remboursement puis retour contrôlés',async()=>{
- const debit=(d,p,s,type)=>en(O,`update articles set corrections=corrections||jsonb_build_object('type','${type}','date','2026-12-10','vente',jsonb_build_object('prix',vente_prix,'date',vente_date),'debit',${d}),vente_prix=${p},statut='${s}'${p===null?',vente_date=null':''}`);
+ const debit=(d,p,s,type,date='2026-12-10',paiement='date_statut')=>en(O,`update articles set corrections=corrections||jsonb_build_object('type','${type}','date','${date}','paiement',${paiement},'vente',jsonb_build_object('prix',vente_prix,'date',vente_date),'debit',${d}),vente_prix=${p},statut='${s}'${p===null?',vente_date=null':''}`);
+ await refuse(debit("'3'",9,'payé','remboursement'),'débit textuel');
+ await refuse(debit(3,9,'payé','remboursement','2026-12-10','null'),'date de crédit absente');
  await refuse(debit(2,9,'payé','remboursement'),'débit erroné');
  assert.equal((await debit(3,9,'payé','remboursement')).affectedRows,1);
+ await refuse(debit(1,8,'payé','remboursement','2026-12-09'),'date rétroactive');
  assert.equal((await debit(9,null,'récupéré','retour')).affectedRows,1);
  await refuse(en(O,"update articles set corrections='[]'"),'historique supprimé');
 });
@@ -71,6 +74,9 @@ await t('deux achats cumulés hors budget, lot annulé',async()=>{
  await refuse(en(O,"insert into articles(nom,date_statut,achat_prix,achat_date,achat_origine) values "+achat+","+achat),'dépassement');
  assert.equal((await en(O,"select * from articles where nom='Test'")).rows.length,0);
  assert.equal((await en(O,"insert into articles(nom,date_statut,achat_prix,achat_date,achat_origine) values "+achat)).affectedRows,1);
+});
+await t('version de schéma visible par un membre',async()=>{
+ assert.equal((await en(O,'select public.nacre_version() as v')).rows[0].v,7);
 });
 console.log(n+' tests réussis sur '+n);
 await db.close();

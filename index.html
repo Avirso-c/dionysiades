@@ -1470,7 +1470,10 @@ elD('guide').addEventListener('click',ev=>{
 
 if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});
 // Pas de défilement automatique : le bandeau reste lisible.
-window.addEventListener('hashchange',()=>{vue();window.scrollTo?.(0,0);if(cibleGuide){const d=document.getElementById(cibleGuide).closest('details');d.open=true;d.scrollIntoView({block:'center'});cibleGuide=null;}}); renderJournal(); vue(); if (CLOUD) demarrerCloud();
+window.addEventListener('hashchange',()=>{vue();window.scrollTo?.(0,0);
+const titre=document.querySelector?.('main section:not([hidden]) h1');
+if(titre){titre.tabIndex=-1;titre.focus({preventScroll:true});}
+if(cibleGuide){const d=document.getElementById(cibleGuide).closest('details');d.open=true;d.scrollIntoView({block:'center'});cibleGuide=null;}}); renderJournal(); vue(); if (CLOUD) demarrerCloud();
 </script>
 </body>
 </html>

@@ -16,6 +16,8 @@ with sync_playwright() as pw:
    if route in ['journal','aujourdhui','carte']: p.tap('#n-'+route)
    else:p.evaluate('(r)=>location.hash=r',route)
    p.wait_for_selector('#v-'+route)
+   p.wait_for_function("document.activeElement?.tagName==='H1'")
+   assert p.evaluate("document.getAnimations().length===0")
    width=p.evaluate('document.documentElement.scrollWidth')
    print(w,route,width,errors,flush=True)
    assert width<=w and not errors
@@ -33,6 +35,7 @@ with sync_playwright() as pw:
    p.reload();p.tap('#n-journal');p.tap('[data-form=achat]')
    for field,val in [('nom','Test'),('prix','4'),('ou','Essai')]:p.fill('#f-'+field,val)
    p.tap('[data-ok]');p.set_input_files('[data-stock-photo]','pwa/icon-192.png');p.wait_for_selector('.stock-photo img')
+   p.reload();p.wait_for_selector('.stock-photo img');assert p.locator('.stock-photo img').evaluate('e=>e.naturalWidth>0')
    p.tap('[data-photo-remove]');assert not p.is_visible('.stock-photo img')
    for _ in range(3):p.tap('[data-avancer]')
    p.fill('#v1','12');p.tap('[data-vendre]')
