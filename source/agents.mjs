@@ -17,8 +17,24 @@ export function chasser(rows,jour,budget,analyse){
   return rows.map(x=>{
     const lien=reference(x.lien,x.date,jour);
     if(!x.nom?.trim()||!['vinted','leboncoin','autre'].includes(x.plateforme)||!Number.isFinite(x.port)) throw Error('Nom, plateforme et frais explicites requis.');
+    const domaine=new URL(lien).hostname;
+    if(x.plateforme==='vinted'&&!/(^|\.)vinted\.(fr|com)$/.test(domaine)||x.plateforme==='leboncoin'&&!/(^|\.)leboncoin\.fr$/.test(domaine))throw Error('Lien incompatible avec la plateforme.');
     const r=analyse({prix:x.prix,port:x.port,plateforme:x.plateforme,revente:x.revente,disponible:budget.disponible,maxParArticle:budget.maxParArticle});
     return {...x,lien,r};
   }).filter(x=>x.r.offre!==null && x.r.coutOffre<=budget.disponible)
     .sort((a,b)=>Number(b.port===0)-Number(a.port===0)||b.r.gainOffre-a.r.gainOffre);
+}
+
+export function urlRappels(code){
+  if(!/^(?:\d{8}|\d{12,14})$/.test(code)||!Number(code)||
+     [...code].reverse().reduce((s,c,i)=>s+Number(c)*(i%2?3:1),0)%10)throw Error('Vérifie les chiffres du code GTIN.');
+  return 'https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-trie/records?where=gtin%3D'+Number(code)+'&limit=10';
+}
+export function fichesRappels(code,lot){
+  urlRappels(code);
+  if(!Array.isArray(lot.results)||!Number.isInteger(lot.total_count)||lot.results.length!==Math.min(10,lot.total_count))throw Error('Réponse incomplète.');
+  return lot.results.map(x=>{
+    if(Number(x.gtin)!==Number(code)||!/^https:\/\/rappel\.conso\.gouv\.fr\/fiche-rappel\/\d+\/interne$/.test(x.lien_vers_la_fiche_rappel)||!Number.isFinite(Date.parse(x.date_publication)))throw Error('Fiche invalide.');
+    return {url:x.lien_vers_la_fiche_rappel,date:x.date_publication.slice(0,10)};
+  });
 }

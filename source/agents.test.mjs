@@ -20,3 +20,20 @@ test('toutes les offres restent financées, frais inclus',()=>{
  if(r.verdict==='acheter')assert.ok(r.coutAffiche<=disponible);
  }
 });
+import {urlRappels,fichesRappels} from './agents.mjs';
+test('GTIN valide, clé incorrecte et entrée hostile',()=>{
+ assert.ok(urlRappels('3760226260493').endsWith('gtin%3D3760226260493&limit=10'));
+ for(const code of ['3760226260494','00000000','1 or true',''])assert.throws(()=>urlRappels(code));
+});
+test('RappelConso vérifie le code, la provenance et la réponse',()=>{
+ const code='3760226260493',x={gtin:Number(code),date_publication:'2021-04-02',lien_vers_la_fiche_rappel:'https://rappel.conso.gouv.fr/fiche-rappel/62/interne'};
+ const lire=y=>fichesRappels(code,{total_count:1,results:[{...x,...y}]});
+ assert.equal(lire({})[0].date,'2021-04-02');
+ assert.throws(()=>lire({gtin:1}));assert.throws(()=>lire({lien_vers_la_fiche_rappel:'https://example.org'}));
+ assert.throws(()=>fichesRappels(code,{total_count:1,results:[]}));
+ assert.deepEqual(fichesRappels(code,{total_count:0,results:[]}),[]);
+});
+test('Une annonce ne peut pas usurper le nom de la plateforme',()=>{
+ const x={nom:'test',date,lien:'https://vinted.fr.example.org/1',plateforme:'vinted',port:0};
+ assert.throws(()=>chasser([x],date,{disponible:1},()=>({offre:null})),/plateforme/);
+});

@@ -31,6 +31,11 @@ with sync_playwright() as pw:
   p.wait_for_function("document.getElementById('lecture').textContent.includes('Vision locale indisponible')")
   if w==390:
    p.fill('#an-nom','Test');p.fill('#an-prix','3');p.fill('#an-revente','24')
+   p.fill('#gtin','3760226260493')
+   c.route('https://data.economie.gouv.fr/**',lambda r:r.fulfill(json={'total_count':1,'results':[dict(gtin=3760226260493,date_publication='2021-04-02',lien_vers_la_fiche_rappel='https://rappel.conso.gouv.fr/fiche-rappel/62/interne')]},headers={'Access-Control-Allow-Origin':'*'}))
+   p.tap('#verifierGTIN');p.wait_for_selector('#rappel a')
+   p.tap('[data-analyse]');assert 'Vérifie le rappel' in p.inner_text('#n-out')
+   p.fill('#gtin','');print('Rappel GTIN avec réponse de test, recommandation suspendue OK')
    p.tap('[data-analyse]');assert 'Frais de port' in p.inner_text('#n-out')
    p.fill('#an-port','0');p.tap('[data-analyse]');p.wait_for_selector('#an-msg')
    standard=p.inner_text('#an-msg')

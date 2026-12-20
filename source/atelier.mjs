@@ -25,7 +25,7 @@ function outils(){
   const b=bilan(etat,config,auj());
   const messages=[b.aRecevoir>0?'Paiements en attente · '+eur(b.aRecevoir):'',b.dorment.length?b.dorment.length+' annonce(s) à revoir':'',b.disponible<=0?'Aucun budget disponible pour acheter.':'',TENDANCES[0]?.date===auj()?'Veille du jour disponible.':''];
   elD('alertes').innerHTML=messages.filter(Boolean).map(x=>'<a class="sec" href="#journal">'+esc(x)+'</a>').join('');
-  elD('atelier').innerHTML='<details class="card"><summary>Chasseur · comparer mes annonces</summary><p>Importe tes observations autorisées en JSON. Les prix de revente sont des hypothèses. Priorité aux frais nuls, puis au gain estimé.</p><input type="file" id="chasse" accept=".json"><div id="choix" role="status"></div></details>'+
+  elD('atelier').innerHTML='<details class="card"><summary>Chasseur · comparer mes annonces</summary><p>Importe tes observations autorisées en JSON. Les prix de revente sont des hypothèses. Priorité aux frais nuls, puis au gain estimé. Une vente indiquée par eBay ne prouve ni le montant final négocié ni son encaissement.</p><input type="file" id="chasse" accept=".json"><div id="choix" role="status"></div></details>'+
   (role==='admin'?'<details class="card"><summary>Veilleur · importer une veille</summary><p>Vérifie les sources et les droits avant import. Un fichier JSON par date. '+(CLOUD?'Enregistrement partagé.':'Sur cet appareil uniquement.')+'</p><input type="file" id="veille" accept=".json"><p id="suiviVeille" role="status"></p></details>':'')+
   '<details class="card"><summary>Mes repères commerciaux</summary><p>Compare la même référence, dans un état comparable. Une annonce disparue ne prouve aucune vente.</p><p>Demande une photo du numéro de modèle et des défauts. En cas de doute sur l’authenticité, passe.</p><p>Déduis transport, protection, emballage et charges de ton estimation. Vérifie le total au paiement.</p><p>Pour un retour, conserve le suivi et le justificatif du débit. Saisis séparément les frais perdus.</p><a class="sec" href="#releve">Faire un relevé</a><a class="sec" href="#plan">Mes démarches</a></details>';
 }
@@ -45,7 +45,7 @@ elD('atelier').addEventListener('change',async ev=>{
       renderAccueil(); majLed(); dire('Veille importée · '+lot[0].date); return;
     }
     trouvailles=chasser(rows,auj(),bilan(etat,config,auj()),x=>analyserAnnonce(x,config,gainArticle));
-    out.innerHTML=trouvailles.map((x,i)=>'<button class="btn" data-piste="'+i+'">'+esc(x.nom)+' · '+esc(x.date)+' · affiché '+eur(x.prix)+' · offre avec frais '+eur(x.r.coutOffre)+'</button>').join('')||'Aucune offre compatible avec ton budget.';
+    out.innerHTML=trouvailles.map((x,i)=>'<button class="btn" data-piste="'+i+'">'+esc(x.nom)+' · '+esc(x.date)+' · affiché '+eur(x.prix)+' · offre avec frais '+eur(x.r.coutOffre)+'</button><a class="sec" target="_blank" rel="noopener noreferrer" href="'+esc(x.lien)+'">Annonce · '+esc(new URL(x.lien).hostname)+'</a><a class="sec" target="_blank" rel="noopener noreferrer" href="https://www.ebay.fr/sch/i.html?LH_Sold=1&amp;LH_Complete=1&amp;_nkw='+esc(encodeURIComponent(x.nom))+'">Comparer les ventes indiquées sur eBay</a>').join('')||'Aucune offre compatible avec ton budget.';
   }catch(e){out.textContent='Import impossible. '+e.message;}
 });
 elD('atelier').addEventListener('click',ev=>{
@@ -66,6 +66,7 @@ elD('scan').addEventListener('change',async ev=>{
     out.textContent=lum<55?'Photo sombre. Rapproche-toi de la lumière.':lum>225?'Photo très claire. Vérifie les reflets.':'Lumière moyenne. Vérifie la netteté.';
     if(!globalThis.BarcodeDetector){out.textContent+=' Lecture de code indisponible.';return;}
     const codes=await new BarcodeDetector().detect(img);
+    if(codes.length&&/^\d{8,14}$/.test(codes[0].rawValue)){elD('gtin').value=codes[0].rawValue;modifierGTIN();}
     out.textContent+=codes.length?' Code lu · '+codes[0].rawValue.slice(0,100):' Aucun code lisible.';
   }catch{out.textContent='Lecture impossible. Essaie une photo JPEG nette de moins de 12 Mo.';}finally{img?.close();}
 });
@@ -164,4 +165,31 @@ elD('guide').addEventListener('click',ev=>{
   if(action==='scan'||action==='chasse'){
     const d=elD(action).closest('details');d.open=true;d.scrollIntoView({block:'center'});
   }
+});
+
+let controleGTIN=0, rappelBloque=false;
+function modifierGTIN(){
+  lireAnn();
+  controleGTIN++;
+  rappelBloque=!!elD('gtin').value.trim();
+  elD('rappel').textContent=rappelBloque?'Vérifie ce code avant de comparer.':'';
+  annRes=null;
+  renderAnnonce();
+}
+elD('gtin').addEventListener('input',modifierGTIN);
+elD('verifierGTIN').addEventListener('click',async()=>{
+  const code=elD('gtin').value.trim(),out=elD('rappel'),n=++controleGTIN;
+  let url;
+  try{url=urlRappels(code);}catch(e){out.textContent=e.message;return;}
+  lireAnn();rappelBloque=true;annRes=null;renderAnnonce();
+  out.textContent='Consultation de RappelConso…';
+  try{
+    const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
+    if(!r.ok)throw Error();
+    const lot=await r.json(), fiches=fichesRappels(code,lot);
+    if(n!==controleGTIN)return;
+    rappelBloque=lot.total_count>0;
+    out.innerHTML='DGCCRF · '+esc(auj())+' · '+(rappelBloque?'Rappel possible. Ne pas acheter ni revendre. Vérifie le lot sur la fiche. '+lot.total_count+' résultat(s), 10 maximum affichés.':'Aucune fiche trouvée pour ce code. La sécurité du produit reste à vérifier.')+
+      fiches.map(f=>'<a class="sec" target="_blank" rel="noopener noreferrer" href="'+esc(f.url)+'">Fiche du '+esc(f.date)+'</a>').join('');
+  }catch{if(n===controleGTIN)out.textContent='RappelConso indisponible. Vérification non effectuée.';}
 });
