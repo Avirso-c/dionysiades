@@ -16,6 +16,7 @@ trap 'kill "$serveur" 2>/dev/null || true' EXIT
 sleep 1
 kill -0 "$serveur"
 python3 audits/mobile.py | tee audits/mobile.txt
+python3 audits/accessibilite.py | tee audits/accessibilite.txt
 python3 audits/guide.py | tee audits/guide.txt
 python3 audits/rebuild.py ..
 (cd .. && sha256sum index.html sw.js manifest.webmanifest icon-*.png) > audits/cloud.sha256

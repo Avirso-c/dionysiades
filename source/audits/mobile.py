@@ -7,6 +7,7 @@ with sync_playwright() as pw:
  for w,h in [(320,640),(360,800),(390,844),(412,915)]:
   c=b.new_context(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True,reduced_motion='reduce')
   c.route('https://**/*',lambda route:route.abort())
+  c.add_init_script("Object.defineProperty(window,'LanguageModel',{value:undefined});Object.defineProperty(window,'BarcodeDetector',{value:undefined})")
   p=c.new_page(); p.set_default_timeout(12000)
   errors=[];p.on('pageerror',lambda e: errors.append(str(e)))
   p.goto('http://127.0.0.1:8765/')
@@ -24,11 +25,18 @@ with sync_playwright() as pw:
   p.tap('#n-journal');p.tap('[data-form=apport]');p.fill('#f-prix','100');p.tap('[data-ok]')
   p.wait_for_selector('.wallet-card')
   p.evaluate("location.hash='annonce'");p.set_input_files('#scan','pwa/icon-192.png');p.wait_for_function("!document.getElementById('lecture').textContent.startsWith('Analyse')")
-  assert 'impossible' not in p.inner_text('#lecture')
+  assert 'Lecture de code indisponible' in p.text_content('#lecture')
+  p.locator('#v-annonce summary',has_text='Scanner une étiquette').tap()
+  p.tap('#vision')
+  p.wait_for_function("document.getElementById('lecture').textContent.includes('Vision locale indisponible')")
   if w==390:
    p.fill('#an-nom','Test');p.fill('#an-prix','3');p.fill('#an-revente','24')
    p.tap('[data-analyse]');assert 'Frais de port' in p.inner_text('#n-out')
    p.fill('#an-port','0');p.tap('[data-analyse]');p.wait_for_selector('#an-msg')
+   standard=p.inner_text('#an-msg')
+   p.tap('#negocierIA');p.wait_for_function("document.getElementById('aideIA').textContent.includes('message standard')")
+   assert p.inner_text('#an-msg')==standard
+   print('Sans IA ni lecteur de code, luminosité et offre manuelle disponibles')
    p.fill('#an-port','50');assert not p.is_visible('#resultat')
    p.tap('[data-analyse]');assert 'PASSE' in p.inner_text('#n-out')
    p.evaluate("localStorage.setItem(PKEY,JSON.stringify(ETAPES.slice(0,4).map(x=>x.id)))")
