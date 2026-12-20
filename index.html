@@ -159,6 +159,7 @@ textarea,select{width:100%;padding:12px;border-radius:16px;background:#fffdf9;bo
 @media(prefers-reduced-motion:no-preference){.led:after{animation:reflet 6s ease infinite}.wallet-card,.stock-folder{animation:ouvrir .32s ease-out}.coach{animation:ouvrir .35s ease-out}}
 @keyframes reflet{0%,30%{transform:translateX(-110%)}80%,100%{transform:translateX(110%)}}
 @keyframes ouvrir{from{transform:perspective(460px) rotateX(-9deg) translateY(6px);opacity:.5}}
+#journal-perime::backdrop{background:#fffaf6}
 </style>
 </head>
 <body>
@@ -439,7 +440,7 @@ config.exemple = { achat: { valeur: 4, hypothese: true }, vente: { valeur: 12, h
 const KEY = 'dionysiades-reglages';
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) for (const [k, val] of Object.entries(s)) { const [a, b] = k.split('.'); if (config[a] && config[a][b] && Number.isFinite(val)) config[a][b].valeur = val; } } catch (e) {}
 function save() { try { const s = {}; for (const [, [a, b]] of P) s[a + '.' + b] = config[a][b].valeur; s['depart.capital_total_eur'] = config.depart.capital_total_eur.valeur; localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
-function origine(x) { return x.source ? '<span class="tag ok">Vérifié le ' + x.date.split('-').reverse().join('/') + '</span> ' + esc(x.source) : '<span class="tag">À vérifier</span> ' + esc(x.note || 'Chiffre choisi par prudence, modifiable dans les réglages.'); }
+function origine(x) { return x.source ? '<span class="tag ok">Source datée du ' + x.date.split('-').reverse().join('/') + '</span> ' + esc(x.source) : '<span class="tag">À vérifier</span> ' + esc(x.note || 'Chiffre choisi par prudence, modifiable dans les réglages.'); }
 const SIGNES = { ok: ['Oui', [".......","......#",".....#.","#...#..",".#.#...","..#....","......."]], moyen: ['Avec prudence', [".......",".......",".......","#.#.#.#",".......",".......","......."]], non: ['Non', [".......",".#...#.","..#.#..","...#...","..#.#..",".#...#.","......."]], alerte: ['Attention', ["...#...","...#...","...#...","...#...",".......","...#...","......."]], pepite: ['Pépite', ["...#...","..#.#..",".#...#.","#.....#",".#...#.","..#.#..","...#..."]] };
 const coulScore = (n) => (n >= 70 ? 'ok' : n >= 50 ? 'moyen' : 'non');
 const pixels = (rows, cl) => rows.map((r, y) => [...r].map((ch, x) => (ch === '#' ? '<rect' + (cl ? ' class="' + cl + '"' : '') + ' x="' + (x + 0.1) + '" y="' + (y + 0.1) + '" width=".8" height=".8"/>' : '')).join('')).join('');
@@ -624,11 +625,54 @@ function rembourser(etat,id,prix,date,retour=false) {
 
 const JKEY = 'dionysiades-journal';
 let etat = etatVide(), formulaire = null, erreur = '', csvVisible = false, pre = {};
-try { const s = JSON.parse(localStorage.getItem(JKEY) || 'null'); if (s && Array.isArray(s.articles) && Array.isArray(s.apports) && Array.isArray(s.depenses)) etat = s; } catch (e) {}
+let dernierJournal=null, lectureInvalide=false, transactionLocale=false;
+try {
+  dernierJournal=localStorage.getItem(JKEY);
+  if(dernierJournal!==null){
+    const j=JSON.parse(dernierJournal);
+    if(!Array.isArray(j.articles)||!Array.isArray(j.apports)||!Array.isArray(j.depenses)||!Number.isSafeInteger(j.seq))throw Error();
+    const valide=n=>Number.isFinite(n)&&n>=0&&Number.isSafeInteger(Math.round(n*100));
+    const ids=new Set();
+    if(j.seq<0||[...j.apports,...j.depenses].some(x=>!valide(x.montant)||!x.montant))throw Error();
+    for(const a of j.articles){
+      if(!Number.isSafeInteger(a.id)||a.id<1||a.id>j.seq||ids.has(a.id)||!STATUTS.includes(a.statut))throw Error();
+      ids.add(a.id);
+      if(!valide(a.achat.prix)||!a.achat.prix||typeof a.nom!=='string')throw Error();
+      if((rang(a.statut)>=rang('vendu'))!==!!a.vente||a.vente&&(!valide(a.vente.prix)||(!a.vente.prix&&a.statut!=='payé')))throw Error();
+      if(a.corrections!==undefined&&!Array.isArray(a.corrections))throw Error();
+      for(const x of a.corrections||[]){
+        if(!['annulation','retour','remboursement'].includes(x.type)||!valide(x.debit)||!valide(x.vente.prix)||x.debit>x.vente.prix)throw Error();
+        if(x.type==='annulation'&&x.debit!==0||x.type==='retour'&&x.debit!==x.vente.prix)throw Error();
+      }
+    }
+    if(!Number.isFinite(bilan(j,config).disponible))throw Error();
+    etat=j;
+  }
+}catch{lectureInvalide=true;erreur='Journal illisible. Le stockage est protégé contre tout remplacement.';}
+
+async function enregistrerJournal(nv){
+  if(transactionLocale)return;
+  transactionLocale=true;
+  const ecrireLocal=()=>{
+    if(lectureInvalide){erreur='Journal illisible. Aucune modification enregistrée.';return;}
+    if(localStorage.getItem(JKEY)!==dernierJournal){
+      erreur='Le journal a changé dans un autre onglet. Recharge avant de recommencer.';
+      return;
+    }
+    const valeur=JSON.stringify(nv);
+    localStorage.setItem(JKEY,valeur);
+    dernierJournal=valeur;etat=nv;erreur='';formulaire=null;pre={};majLed();
+  };
+  try{
+    if(navigator.locks?.request)await navigator.locks.request(JKEY,ecrireLocal);
+    else ecrireLocal();
+  }catch{erreur='Stockage indisponible. Rien enregistré.';}
+  finally{transactionLocale=false;renderJournal();}
+}
 const auj = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function agir(f) { let nv; try { nv = f(); } catch (e) { erreur = e.message; renderJournal(); return; }
   annRes=null;
-  if (!CLOUD) { try { localStorage.setItem(JKEY, JSON.stringify(nv)); } catch (e) { erreur='Stockage indisponible. Rien enregistré.'; renderJournal(); return; } etat=nv; erreur=''; formulaire=null; pre={}; majLed(); renderJournal(); return; }
+  if(!CLOUD)return enregistrerJournal(nv);
   envoyer(ecritures(etat, nv), () => { erreur = ''; formulaire = null; pre = {}; }, (m) => { erreur = m; }); }
 const num = (id) => parseFloat((document.getElementById(id) || {}).value);
 const txt = (id) => ((document.getElementById(id) || {}).value || '');
@@ -727,6 +771,7 @@ let faites = [];
 try { const s = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (Array.isArray(s)) faites = s.filter((id) => ETAPES.some((e) => e.id === id)); } catch (e) {}
 const BRAVOS = ['Bravo, c\'est parti !', 'Super, continue !', 'Encore une de faite !', 'Tu avances bien !'];
 function renderAujourdhui() { renderPlan(); renderAccueil(); }
+let erreurPlan='';
 function renderPlan() {
   const o = document.getElementById('p-out'), p = prochaineEtape(faites), av = avancement(faites);
   let h = '<div class="card"><div class="bar"><div style="width:' + av.pct + '%"></div></div><p class="grey">' + av.faites + ' étapes faites sur ' + av.total + (av.faites ? '. ' + BRAVOS[av.faites % BRAVOS.length] : '.') + '</p></div>';
@@ -739,14 +784,14 @@ function renderPlan() {
   } else h += '<div class="card"><p class="big">Les 30 jours sont finis.</p><p>Regarde ton journal avec Cyrille.</p></div>';
   if (CLOUD && role === 'admin' && faites.length) { const der = ETAPES.find((e) => e.id === faites[faites.length - 1]);
     h += '<details class="card adm"><summary><b>Étapes (Admin)</b><span class="grey">Ouvrir</span></summary><p class="grey">Dernière étape cochée</p><p>' + esc(der.titre) + '</p><button type="button" class="btn" data-defaire="' + der.id + '">Décocher cette étape</button></details>'; }
-  o.innerHTML = h;
+  o.innerHTML = (erreurPlan?'<p role=alert>'+esc(erreurPlan)+'</p>':'')+h;
 }
 document.getElementById('p-out').addEventListener('click', (ev) => { const d = (ev.target.closest('button') || {}).dataset; if (!d) return;
-  if (d.defaire) { if (CLOUD && role === 'admin' && d.defaire === faites[faites.length - 1]) envoyer([{ table: 'plan_etapes', type: 'delete', cle: 'etape_id', id: d.defaire }], () => {}, () => {}); return; }
+  if (d.defaire) { if (CLOUD && role === 'admin' && d.defaire === faites[faites.length - 1]) envoyer([{ table: 'plan_etapes', type: 'delete', cle: 'etape_id', id: d.defaire }], () => {erreurPlan='';}, (m) => {erreurPlan=m;}); return; }
   if (!d.fait) return;
   let nf; try { nf = valider(faites, d.fait); } catch (e) { return; }
-  if (!CLOUD) { faites = nf; try { localStorage.setItem(PKEY, JSON.stringify(faites)); } catch (e) {} renderAujourdhui(); renderJournal(); return; }
-  envoyer([{ table: 'plan_etapes', type: 'insert', ligne: { etape_id: d.fait } }], () => {}, () => {}); });
+  if (!CLOUD) { try { localStorage.setItem(PKEY,JSON.stringify(nf)); faites=nf; erreurPlan=''; } catch { erreurPlan='Stockage indisponible. Étape non enregistrée.'; } renderAujourdhui(); renderJournal(); return; }
+  envoyer([{ table: 'plan_etapes', type: 'insert', ligne: { etape_id: d.fait } }], () => {erreurPlan='';}, (m) => {erreurPlan=m;}); });
 // Relevé du jour : ce qu'elle voit vraiment sur Vinted corrige les scores de l'agent.
 const NIVEAUX = ['peu', 'moyen', 'beaucoup'];
 const jourN = (d) => Math.floor(Date.parse(d) / 864e5);
@@ -872,7 +917,7 @@ document.getElementById('r-out').addEventListener('click', (ev) => { const d = (
   else if (d.offre) { rel.offre = d.offre; rel.etape = 2; }
   else if (d.interet) { rel.interet = d.interet; rel.etape = 3; }
   else if (d.fin) { let nr; try { nr = ajouterReleve(releves, { date: auj(), nom: rel.nom, offre: rel.offre, interet: rel.interet, prix: num('r-prix') }); } catch (e) { relErr = e.message; renderReleve(); return; }
-    if (!CLOUD) { releves = nr; rel = null; relErr = ''; try { localStorage.setItem(RKEY, JSON.stringify(releves)); } catch (e) {} }
+    if (!CLOUD) { try {localStorage.setItem(RKEY,JSON.stringify(nr)); releves=nr;rel=null;relErr='';} catch {relErr='Stockage indisponible. Relevé non enregistré.';} }
     else { const l = nr[nr.length - 1]; envoyer([{ table: 'releves', type: 'insert', ligne: l }], () => { rel = null; relErr = ''; }, (m) => { relErr = m; }); return; } }
   renderReleve(); });
 function renderChercher() {
@@ -1109,7 +1154,7 @@ function renderCarte() { const top = document.getElementById('k-top'), o = docum
     h += '<p class="grey">Boutiques : OpenStreetMap. Événements : « Que faire à Paris » (Ville de Paris). Boutiques lues le ' + jourFr(lieuxDate) + '. Rond : boutique. Losange : événement. Plein : déjà visité.</p>'; }
   o.innerHTML = h; majLed(); poserMarqueurs(); if (l && carteL) carteL.panTo([l.lat, l.lon]); }
 function noterVisite(l) { const ligne = { lieu_id: l.id, lieu_nom: l.nom, genre: l.genre, date: auj() }; if (dejaVu(l.id).some((v) => v.date === ligne.date)) return;
-  if (!CLOUD) { visites.push(ligne); try { localStorage.setItem(VKEY, JSON.stringify(visites)); } catch (e) {} renderCarte(); return; }
+  if (!CLOUD) { try {localStorage.setItem(VKEY,JSON.stringify([...visites,ligne]));visites.push(ligne);carteMsg='';} catch {carteMsg='Stockage indisponible. Visite non enregistrée.';} renderCarte(); return; }
   document.body.classList.add('attente'); Promise.resolve(sb.from('visites').insert(ligne)).then(({ error }) => { if (error) throw new Error('x'); visites.push(ligne); carteMsg = ''; }).catch(() => { carteMsg = 'Visite pas enregistrée. Vérifie ta connexion.'; }).finally(() => { document.body.classList.remove('attente'); renderCarte(); }); }
 for (const z of ['k-top', 'k-out']) document.getElementById(z).addEventListener('click', (ev) => { const d = (ev.target.closest('button') || {}).dataset; if (!d) return; const l = lieux.find((x) => x.id === (d.lieu || d.visite || d.achatici));
   if (d.filtre) { filtre = d.filtre; renderCarte(); }
@@ -1183,13 +1228,14 @@ async function charger() {
   const compte=session.user.id;
   annRes=null;
   const version=await sb.rpc('nacre_version');
-  if(version.error||version.data!==7)throw Error('Base indisponible ou migrations 006 et 007 manquantes. Aucune saisie autorisée.');
+  if(version.error||version.data!==8)throw Error('Base indisponible ou migrations 006 à 008 manquantes. Aucune saisie autorisée.');
   const T = ['apports', 'depenses', 'articles', 'plan_etapes', 'releves', 'tendances', 'reglages'];
   const [m, ...r] = await Promise.all([sb.from('membres').select('role').eq('user_id', session.user.id).maybeSingle(), ...T.map(lireTable)]);
   const ko = [m, ...r].find((x) => x.error); if (ko) throw new Error(ko.error.code === '42501' ? 'Accès refusé par la base. Préviens Cyrille.' : 'Pas de connexion. Réessaie.');
   if(session?.user.id!==compte) throw Error('Compte changé.');
   if (!m.data) { pret = false; role = null; cloudMsg = 'Ton compte n\'est pas encore invité. Demande à Cyrille.'; return; }
   const [ap, de, ar, pl, re, te, rg] = r.map((x) => x.data);
+  if(lectureInvalide){erreur='';lectureInvalide=false;}
   role = m.data.role; etat = etatDepuisLignes({ apports: ap, depenses: de, articles: ar });
   const f = pl.map((x) => x.etape_id); faites = ETAPES.map((e) => e.id).filter((id) => f.includes(id));
   releves = re.map((x) => ({ date: x.date, nom: x.nom, offre: x.offre, interet: x.interet, prix: Number(x.prix) }));
@@ -1468,6 +1514,21 @@ elD('guide').addEventListener('click',ev=>{
   }
 });
 
+if(!CLOUD){
+  function controlerActualite(){
+    if(document.getElementById('journal-perime'))return;
+    try{if(localStorage.getItem(JKEY)===dernierJournal)return;}catch{}
+    const d=document.createElement('dialog');
+    d.id='journal-perime';
+    d.innerHTML='<p>Le journal a changé ou est inaccessible. Recharge pour vérifier le solde avant tout achat.</p><button>Recharger</button>';
+    d.oncancel=e=>e.preventDefault();
+    d.querySelector('button').onclick=()=>location.reload();
+    document.body.append(d);
+    d.showModal();
+  }
+  window.addEventListener('storage',e=>{if(e.key===JKEY||e.key===null)controlerActualite();});
+  window.addEventListener('pageshow',controlerActualite);
+}
 if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});
 // Pas de défilement automatique : le bandeau reste lisible.
 window.addEventListener('hashchange',()=>{vue();window.scrollTo?.(0,0);

@@ -10,4 +10,4 @@ function q(table){ let mode='select',ligne=null,filtres=[],single=false; const b
     if(mode==='delete'){ journalOps.push(table+':delete'); const ok=rows.filter(r=>!r.verrou); DB[table]=DB[table].filter(r=>!ok.includes(r)); return res({data:ok.map(r=>({id:r.id})),error:null}); }
     if(mode==='update'){ journalOps.push(table+':update'); rows.forEach(r=>Object.assign(r,ligne)); return res({error:null,data:rows}); }
     return res({data:single?(rows[0]||null):rows.map(r=>({...r})),error:null}); } }; return b; }
-let cb; globalThis.__SB_TEST={rpc:async()=>({data:7}),from:q,auth:{onAuthStateChange(f){cb=f},signInWithOtp:async()=>({error:null}),signInWithOAuth:async(o)=>{globalThis.__oauth=o;return{error:null}}}};
+let cb; globalThis.__SB_TEST={rpc:async()=>({data:8}),from:q,auth:{onAuthStateChange(f){cb=f},signInWithOtp:async()=>({error:null}),signInWithOAuth:async(o)=>{globalThis.__oauth=o;return{error:null}}}};

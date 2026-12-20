@@ -3,10 +3,12 @@ import { PGlite } from '@electric-sql/pglite'; import { readFileSync } from 'nod
 const db = new PGlite();
 await db.exec(`create schema auth; create table auth.users(id uuid primary key, email text);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.sub', true), '')::uuid $$;
-  create role authenticated nologin; grant usage on schema auth to authenticated;`);
+  create role anon nologin; create role authenticated nologin; grant usage on schema auth to authenticated;`);
 await db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('./006.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('./007.sql', import.meta.url), 'utf8'));
+await db.exec('grant truncate,trigger,references on all tables in schema public to anon,authenticated;grant execute on all functions in schema public to anon,authenticated');
+await db.exec(readFileSync(new URL('./008.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('./seed.sql', import.meta.url), 'utf8'));
 // aucun droit ajouté ici : le test s'appuie sur les droits donnés par schema.sql, comme la vraie base
 const A = '00000000-0000-0000-0000-00000000000a', O = '00000000-0000-0000-0000-00000000000b', X = '00000000-0000-0000-0000-00000000000c';
@@ -46,7 +48,7 @@ const I = '00000000-0000-0000-0000-00000000000d', J = '00000000-0000-0000-0000-0
 await t('adresse invitée : reçoit son rôle à l\'inscription, même écrite en majuscules', async () => { await db.exec(`insert into auth.users(id,email) values ('${I}','Invitee@Exemple.fr')`); assert.equal((await db.query(`select role from membres where user_id='${I}'`)).rows[0].role, 'operatrice'); });
 await t('adresse non invitée : inscrite mais sans aucun rôle', async () => { await db.exec(`insert into auth.users(id,email) values ('${J}','intrus@exemple.fr')`); assert.equal((await db.query(`select * from membres where user_id='${J}'`)).rows.length, 0); assert.equal((await en(J, 'select * from articles')).rows.length, 0); });
 await t('opératrice : ne voit pas et ne peut pas créer d\'invitation', async () => { assert.equal((await en(O, 'select * from invitations')).rows.length, 0); await refuse(en(O, `insert into invitations(email,role) values ('ami@exemple.fr','admin')`), 'invitation acceptée'); });
-await db.exec(`create role anon nologin;`);
+
 await t('visiteur non connecté : aucun accès aux tables', async () => { await db.exec('set role anon'); let refus = false; try { await db.query('select * from reglages'); } catch { refus = true; } finally { await db.exec('reset role'); } assert.ok(refus); });
 await t('écritures immuables',async()=>{
  for(const sql of ['update apports set montant=1','update depenses set montant=1','update articles set achat_prix=1'])await refuse(en(O,sql),'écriture modifiable');
@@ -76,7 +78,27 @@ await t('deux achats cumulés hors budget, lot annulé',async()=>{
  assert.equal((await en(O,"insert into articles(nom,date_statut,achat_prix,achat_date,achat_origine) values "+achat)).affectedRows,1);
 });
 await t('version de schéma visible par un membre',async()=>{
- assert.equal((await en(O,'select public.nacre_version() as v')).rows[0].v,7);
+ assert.equal((await en(O,'select public.nacre_version() as v')).rows[0].v,8);
+});
+await t('aucun droit structurel résiduel pour les clients des onze tables',async()=>{
+ const q=await db.query("select count(*)::int as n from information_schema.table_privileges where table_schema='public' and grantee in ('anon','authenticated') and (grantee='anon' or privilege_type in ('TRUNCATE','TRIGGER','REFERENCES'))");
+ assert.equal(q.rows[0].n,0);
+});
+await t('fonctions privilégiées hors du schéma API et déclencheur privé',async()=>{
+ const r=await db.query("select count(*)::int as n from pg_proc where pronamespace='public'::regnamespace and prosecdef");
+ assert.equal(r.rows[0].n,0);
+ for(const role of ['anon','authenticated']){
+  const q=await db.query(`select has_function_privilege('${role}','nacre_prive.accueillir_membre()','EXECUTE') as allowed`);
+  assert.equal(q.rows[0].allowed,false);
+ }
+});
+await t('aucune superposition de règles permissives de lecture',async()=>{
+ const r=await db.query("select tablename from pg_policies where schemaname='public' and permissive='PERMISSIVE' and cmd in ('ALL','SELECT') group by tablename having count(*)>1");
+ assert.equal(r.rows.length,0);
+});
+await t('visite attribuée au membre connecté uniquement',async()=>{
+ await refuse(en(O,`insert into visites(lieu_id,lieu_nom,genre,date,cree_par) values('test','Test','autre',current_date,'${A}')`),'auteur différent');
+ assert.equal((await en(O,"insert into visites(lieu_id,lieu_nom,genre,date) values('test','Test','autre',current_date)")).affectedRows,1);
 });
 console.log(n+' tests réussis sur '+n);
 await db.close();

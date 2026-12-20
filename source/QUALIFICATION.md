@@ -18,3 +18,9 @@ Les scénarios de coupure et de schéma incomplet sont provoqués par le routeur
 Les contrôles d'accessibilité automatisés et l'essai sans BarcodeDetector ni LanguageModel sont ajoutés après 2890034. Les dégradés nécessitent une appréciation manuelle du contraste. Les appareils physiques, la conformité métier et l'autorisation des sources restent à vérifier. Les 60 fiches sont une organisation proposée des parcours. La correspondance avec toutes les maquettes n'est pas établie.
 
 **Maintenir la PR en brouillon.** Qualification sur la véritable préproduction, revue finale et autorisation expresse restent nécessaires avant fusion.
+
+## Extension de la qualification pour 008
+
+La suite actuelle utilise PostgreSQL 17 et compare les empreintes des colonnes, contraintes, politiques, fonctions et du déclencheur d’inscription avant migration. La restauration synthétique est suivie des migrations 006 à 008 et du diagnostic db/verification.sql. Les 33 scénarios PGlite incluent des droits hérités à retirer et le contrôle de l’auteur des visites.
+
+La revue indépendante a identifié deux cas à couvrir dans le journal local. Un onglet périmé doit masquer les offres jusqu’au rechargement. Une sauvegarde contenant un montant non numérique doit être préservée sans écrasement. Le contrôle tactile à 390 px exerce ces cas et le refus d’écriture faute de place. Les résultats pour la révision courante sont dans l’artefact qualification-nacre du workflow. Ces essais ne modifient aucune base distante.

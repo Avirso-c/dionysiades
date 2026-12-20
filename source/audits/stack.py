@@ -31,7 +31,7 @@ def call(url,body=None,token=None,method=None):
   with web.urlopen(req,timeout=10) as r:return r.status,json.loads(r.read() or 'null')
  except urllib.error.HTTPError as e:return e.code,json.loads(e.read() or 'null')
 def run():
- start('postgres:16-alpine',db,{'POSTGRES_PASSWORD':password})
+ start('postgres:17-alpine',db,{'POSTGRES_PASSWORD':password})
  for i in range(100):
   if not sp.run(['docker','exec',db,'pg_isready','-h','127.0.0.1','-U','postgres'],stdout=sp.DEVNULL,stderr=sp.DEVNULL).returncode:break
   time.sleep(.25)
@@ -46,16 +46,23 @@ def run():
  sql(""" create or replace function auth.uid() returns uuid language sql stable as $$
  select (nullif(current_setting('request.jwt.claims',true),'')::json->>'sub')::uuid $$;""")
  for f in ['schema','seed']:sql(Path('db/'+f+'.sql').read_text())
+ from compatibilite import verifier
+ verifier(sql)
+ sql("grant truncate,references,trigger on all tables in schema public to anon,authenticated;grant execute on all functions in schema public to anon,authenticated")
  sql("insert into invitations(email,role) values('op@example.org','operatrice'),('admin@example.org','admin');insert into apports(montant,date) values(100,current_date);")
  backup=sp.check_output(['docker','exec',db,'pg_dump','-U','postgres','-Fc','postgres'])
  sql('create database copie')
  docker('exec','-i',db,'pg_restore','-U','postgres','--exit-on-error','-d','copie',data=backup)
  assert sql('select sum(montant) from apports','copie')=='100.00'
- for f in ['006','007']:sql(Path('db/'+f+'.sql').read_text(),'copie')
+ for f in ['006','007','008']:sql(Path('db/'+f+'.sql').read_text(),'copie')
  assert sql("select count(*) from information_schema.columns where table_name='articles' and column_name in ('corrections','revision')",'copie')=='2'
  assert sql("select count(*) from information_schema.columns where table_name='articles' and column_name='revision'")=='0'
- print('OK sauvegarde, restauration et migrations 006/007 sur copie synthétique',flush=True)
- for f in ['006','007']:sql(Path('db/'+f+'.sql').read_text())
+ assert sql("select public.nacre_version()",'copie')=='8'
+ assert sql(Path('db/verification.sql').read_text(),'copie')=='t|t|t|t|t'
+ assert sql("select count(*) from pg_proc where pronamespace='public'::regnamespace and prosecdef",'copie')=='0'
+ assert sql("select count(*) from information_schema.table_privileges where table_schema='public' and grantee in ('anon','authenticated') and privilege_type in ('TRUNCATE','TRIGGER','REFERENCES')",'copie')=='0'
+ print('OK sauvegarde, restauration et migrations 006/007/008 sur copie synthétique',flush=True)
+ for f in ['006','007','008']:sql(Path('db/'+f+'.sql').read_text())
  rest=start('postgrest/postgrest:v12.2.12',name+'-rest',dict(PGRST_DB_URI=uri.replace('://postgres:','://api:'),PGRST_DB_ANON_ROLE='anon',PGRST_JWT_SECRET=jwt,PGRST_DB_MAX_ROWS='3'),3000)
  wait(rest+'/')
  tokens=[]
