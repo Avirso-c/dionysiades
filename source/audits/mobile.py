@@ -1,0 +1,52 @@
+import os
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import json
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
+ for w,h in [(320,640),(360,800),(390,844),(412,915)]:
+  c=b.new_context(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True,reduced_motion='reduce')
+  c.route('https://**/*',lambda route:route.abort())
+  p=c.new_page(); p.set_default_timeout(12000)
+  errors=[];p.on('pageerror',lambda e: errors.append(str(e)))
+  p.goto('http://127.0.0.1:8765/')
+  p.evaluate('navigator.serviceWorker.ready.then(()=>true)')
+  if w==390:p.screenshot(path='audits/accueil.png')
+  for route in ['journal','aujourdhui','carte','annonce','releve','chercher','plan','argent']:
+   if route in ['journal','aujourdhui','carte']: p.tap('#n-'+route)
+   else:p.evaluate('(r)=>location.hash=r',route)
+   p.wait_for_selector('#v-'+route)
+   width=p.evaluate('document.documentElement.scrollWidth')
+   print(w,route,width,errors,flush=True)
+   assert width<=w and not errors
+  p.tap('#n-journal');p.tap('[data-form=apport]');p.fill('#f-prix','100');p.tap('[data-ok]')
+  p.wait_for_selector('.wallet-card')
+  p.evaluate("location.hash='annonce'");p.set_input_files('#scan','pwa/icon-192.png');p.wait_for_function("!document.getElementById('lecture').textContent.startsWith('Analyse')")
+  assert 'impossible' not in p.inner_text('#lecture')
+  if w==390:
+   p.fill('#an-nom','Test');p.fill('#an-prix','3');p.fill('#an-revente','24')
+   p.tap('[data-analyse]');assert 'Frais de port' in p.inner_text('#n-out')
+   p.fill('#an-port','0');p.tap('[data-analyse]');p.wait_for_selector('#an-msg')
+   p.fill('#an-port','50');assert not p.is_visible('#resultat')
+   p.tap('[data-analyse]');assert 'PASSE' in p.inner_text('#n-out')
+   p.evaluate("localStorage.setItem(PKEY,JSON.stringify(ETAPES.slice(0,4).map(x=>x.id)))")
+   p.reload();p.tap('#n-journal');p.tap('[data-form=achat]')
+   for field,val in [('nom','Test'),('prix','4'),('ou','Essai')]:p.fill('#f-'+field,val)
+   p.tap('[data-ok]');p.set_input_files('[data-stock-photo]','pwa/icon-192.png');p.wait_for_selector('.stock-photo img')
+   p.tap('[data-photo-remove]');assert not p.is_visible('.stock-photo img')
+   for _ in range(3):p.tap('[data-avancer]')
+   p.fill('#v1','12');p.tap('[data-vendre]')
+   assert p.evaluate('bilan(etat,config).aRecevoir')==12
+   for _ in range(3):p.tap('[data-avancer]')
+   for montant,ret in [('3',False),('9',True)]:
+    p.locator('summary',has_text='Corriger un encaissement').tap()
+    p.fill('#deb1',montant)
+    if ret:p.check('#ret1')
+    p.tap('[data-debit]')
+   assert p.evaluate('bilan(etat,config).tresorerie')==96
+   print('Annonce, frais, photo, vente, encaissement, débit partiel et retour OK')
+  c.set_offline(True);p.reload();p.tap('#n-journal');p.wait_for_selector('.wallet-card')
+  assert p.evaluate("etat.apports[0].montant")==100 and not errors
+  print(w,'tactile, scanner, rechargement hors ligne OK',flush=True)
+  c.close()
+ b.close()

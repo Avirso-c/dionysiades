@@ -1,0 +1,173 @@
+{
+  "nom_application": "Les Dionysiades",
+  "_lisezmoi": "Tous les chiffres modifiables sont ici. 'source' + 'date' = vérifié. 'hypothese': true = à vérifier avant usage réel.",
+  "vinted": {
+    "frais_vendeur_pct": {
+      "valeur": 0,
+      "source": "https://www.vinted.fr/pro (Vinted Pro gratuit, mise en ligne sans frais)",
+      "date": "2026-11-26",
+      "note": "Un site tiers (vintedcrm.com) annonce 5 % pour les Pro : à confirmer dans les Termes et conditions Vinted Pro à l'inscription."
+    },
+    "frais_acheteur_pct": {
+      "valeur": 5,
+      "source": "https://www.vinted.fr/help/342",
+      "date": "2026-11-26"
+    },
+    "frais_acheteur_fixe_eur": {
+      "valeur": 0.7,
+      "source": "https://www.vinted.fr/help/342",
+      "date": "2026-11-26"
+    }
+  },
+  "statut": {
+    "cotisations_pct_du_prix_de_vente": {
+      "valeur": 12.3,
+      "source": "https://www.economie.gouv.fr/micro-entreprises-quel-est-le-montant-de-vos-cotisations-sociales",
+      "date": "2026-11-26"
+    },
+    "plafond_ca_micro_eur": {
+      "valeur": 203100,
+      "source": "https://propulsebyca.fr/micro-entrepreneur/achat-revente",
+      "date": "2026-11-26"
+    },
+    "franchise_tva_eur": {
+      "valeur": 85000,
+      "source": "https://propulsebyca.fr/micro-entrepreneur/achat-revente",
+      "date": "2026-11-26"
+    }
+  },
+  "transport": {
+    "navigo_mois_eur": {
+      "valeur": 90.8,
+      "source": "https://www.iledefrance-mobilites.fr/tarifs-titre-de-transport-en-commun-2026",
+      "date": "2026-11-26"
+    },
+    "navigo_semaine_eur": {
+      "valeur": 32.4,
+      "source": "https://bonjour-ratp.fr/actualites/articles/tarifs-forfaits-navigo-2026",
+      "date": "2026-11-26"
+    },
+    "ticket_metro_eur": {
+      "valeur": 2.55,
+      "source": "https://bonjour-ratp.fr/actualites/articles/tarifs-forfaits-navigo-2026",
+      "date": "2026-11-26"
+    }
+  },
+  "depart": {
+    "capital_total_eur": {
+      "valeur": 100,
+      "source": "Décision de Cyrille (Admin)",
+      "date": "2026-11-26"
+    },
+    "tickets_premier_cycle": {
+      "valeur": 8,
+      "hypothese": true,
+      "note": "4 allers-retours pour aller chercher des articles"
+    },
+    "materiel_eur": {
+      "valeur": 10,
+      "hypothese": true,
+      "note": "ruban adhésif + mètre ; emballages récupérés ; prix à relever en magasin"
+    },
+    "reserve_pct_du_capital": {
+      "valeur": 20,
+      "hypothese": true
+    },
+    "creation_entreprise_eur": {
+      "valeur": 0,
+      "hypothese": true
+    }
+  },
+  "securite": {
+    "max_pct_du_stock_par_article": {
+      "valeur": 10,
+      "hypothese": true
+    },
+    "emballage_par_article_eur": {
+      "valeur": 0.3,
+      "hypothese": true
+    },
+    "jours_avant_alerte_stock": {
+      "valeur": 14,
+      "source": "Cahier des charges de Cyrille (alerte à 14 jours)",
+      "date": "2026-11-26"
+    }
+  },
+  "feux": {
+    "vert_gain_min_eur": {
+      "valeur": 5,
+      "hypothese": true
+    },
+    "vert_roi_min_pct": {
+      "valeur": 100,
+      "hypothese": true
+    },
+    "orange_gain_min_eur": {
+      "valeur": 2,
+      "hypothese": true
+    }
+  },
+  "releve": {
+    "jours_fenetre": {
+      "valeur": 7,
+      "hypothese": true
+    },
+    "min_releves": {
+      "valeur": 2,
+      "hypothese": true,
+      "note": "un seul relevé ne change pas le score : on attend une confirmation"
+    },
+    "points_par_cran": {
+      "valeur": 10,
+      "hypothese": true
+    }
+  },
+  "nego": {
+    "remise_aujourdhui_pct": {
+      "valeur": 5,
+      "hypothese": true,
+      "note": "annonce du jour : on demande peu"
+    },
+    "remise_jours_pct": {
+      "valeur": 15,
+      "hypothese": true
+    },
+    "remise_mois_pct": {
+      "valeur": 30,
+      "hypothese": true,
+      "note": "annonce ancienne : le vendeur veut s'en débarrasser"
+    },
+    "remise_max_pct": {
+      "valeur": 40,
+      "hypothese": true,
+      "note": "au-delà, l'offre est souvent refusée ou impossible"
+    },
+    "pepite_roi_min_pct": {
+      "valeur": 300,
+      "hypothese": true,
+      "note": "au-dessus du budget idéal, on n'accepte que si la mise est au moins quadruplée"
+    }
+  },
+  "carte": {
+    "budget_evenement_pct": {
+      "valeur": 40,
+      "hypothese": true,
+      "note": "vide-greniers et braderies : prix les plus bas, à vérifier sur ses premières sorties"
+    },
+    "budget_solidaire_pct": {
+      "valeur": 30,
+      "hypothese": true,
+      "note": "boutiques solidaires : petits prix, à vérifier"
+    },
+    "budget_bebe_pct": {
+      "valeur": 30,
+      "hypothese": true,
+      "note": "bébé et enfant : petits prix, à vérifier"
+    },
+    "budget_friperie_pct": {
+      "valeur": 20,
+      "hypothese": true,
+      "note": "friperies : souvent plus chères, à vérifier"
+    }
+  }
+}

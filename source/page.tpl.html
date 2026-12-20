@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">__HEAD_EXTRA__
+<title>Les Dionysiades</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Inter:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#d3d9df,#f1f3f5) fixed;color:#14181d;font-family:Inter,system-ui,sans-serif;font-size:19px;line-height:1.35}
+main{max-width:460px;margin:0 auto;padding:24px 20px 60px;display:flex;flex-direction:column;gap:16px}
+h1{font-family:Doto,Inter,sans-serif;font-weight:900;font-size:32px;margin:0;letter-spacing:.5px}
+.app{font-size:14px;color:#464c54;margin:0;letter-spacing:1px;text-transform:uppercase}
+.card{border:1px solid rgba(255,255,255,.95);background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.5));box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 2px 4px rgba(20,24,29,.06),0 18px 36px -12px rgba(20,24,29,.22);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.big{font-size:26px;font-weight:700;margin:0}
+.grey{color:#464c54;font-size:15px;margin:0}
+details{border-top:1px solid rgba(20,24,29,.10);padding-top:10px}
+details:first-of-type{border-top:0;padding-top:0}
+summary{display:flex;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;min-height:44px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary b{white-space:nowrap}
+.why{font-size:15px;color:#464c54;margin:6px 0 4px}
+.sig{flex:none;width:44px;height:44px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#fff,#e3e7eb);color:#14181d;border:1px solid rgba(255,255,255,.95);box-shadow:0 1px 0 #fff inset,0 -2px 0 rgba(20,24,29,.08) inset,0 6px 12px rgba(20,24,29,.18)}
+.sig svg{width:26px;height:26px;fill:currentColor}
+.sig-ok{background:linear-gradient(180deg,#39414b,#14181d);color:#fff;border-color:#14181d;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 6px 12px rgba(20,24,29,.3)}
+.sig-non{color:#8a9099}
+.sig.p{width:26px;height:26px;border-radius:9px}
+.sig.p svg{width:16px;height:16px}
+.row{display:flex;align-items:center;gap:12px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:56px;height:56px;border-radius:18px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.7);font-size:28px;font-weight:700;color:#14181d;cursor:pointer}
+input{font:700 22px Inter,system-ui,sans-serif;color:#14181d;border:1px solid rgba(20,24,29,.25);border-radius:14px;padding:10px 12px;width:100%;min-height:52px;background:#fff}
+label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:#464c54}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.alert{border-color:#14181d;border-width:2px}
+.tag{font-size:12px;border-radius:999px;padding:2px 8px;background:#e6eaee;color:#464c54;white-space:nowrap}
+.tag.ok{background:#14181d;color:#fff}
+nav{display:flex;gap:8px}
+nav a{flex:1;text-align:center;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:16px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.45);color:#14181d;font-weight:700;text-decoration:none}
+nav a.on{background:#14181d0d;border-color:#14181d}
+section{display:flex;flex-direction:column;gap:16px}
+section[hidden]{display:none}
+.btn{min-height:56px;border-radius:18px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.7);font:700 18px Inter,system-ui,sans-serif;color:#14181d;cursor:pointer;padding:8px 12px}
+.btn{box-shadow:0 1px 0 #fff inset,0 -2px 0 rgba(20,24,29,.06) inset,0 6px 14px -6px rgba(20,24,29,.25)}
+.btn:active,a.go:active,a.sec:active{transform:translateY(2px);box-shadow:none}
+.btn.go{background:linear-gradient(180deg,#39414b,#14181d);color:#fff;border-color:#14181d;min-height:64px;font-size:20px;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 12px 22px -8px rgba(20,24,29,.55)}
+.err{color:#b91c1c;font-weight:700;margin:0}
+.art{border-top:1px solid rgba(20,24,29,.10);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.art:first-of-type{border-top:0;padding-top:0}
+textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;border-radius:12px;border:1px solid rgba(20,24,29,.25);padding:8px}
+.bar{height:14px;border-radius:999px;background:rgba(20,24,29,.10);overflow:hidden}
+.bar div{height:100%;background:#14181d}
+a.tile{display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;color:#14181d}
+a.tile b{font-size:22px}
+a.ext{color:#14181d;font-weight:700}
+.coach{margin:0;font-size:18px;min-height:50px}
+.scene{position:relative;height:300px;perspective:1000px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.rail{position:absolute;left:50%;top:14px;width:280px;height:64px;margin-left:-140px;border:2px solid rgba(20,24,29,.35);border-radius:50%;transform:rotateX(72deg);box-shadow:0 0 24px rgba(255,255,255,.9)}
+.ring{position:absolute;left:50%;top:42px;width:0;height:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.ring.drag{transition:none}
+.piece{position:absolute;left:-70px;top:0;width:140px;transform-style:preserve-3d;transition:opacity .4s}
+.swing{transform-origin:50% 0;animation:sway 4.5s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotateZ(-1.6deg)}50%{transform:rotateZ(1.6deg)}}
+.hook{width:2px;height:20px;background:#14181d;margin:0 auto;opacity:.6}
+.hanger{display:block;margin:-2px auto -6px}
+.etq{border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.66);box-shadow:0 14px 34px rgba(20,24,29,.18);border-radius:22px;padding:10px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;backface-visibility:hidden}
+.etq span{font-size:13px;font-weight:700;text-align:center;line-height:1.2;min-height:32px}
+.floor{position:absolute;left:50%;bottom:-6px;width:320px;height:56px;margin-left:-160px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,24,29,.20),rgba(20,24,29,0))}
+.navb{display:flex;gap:10px;align-items:center}
+.navb button{flex:none;width:56px;height:56px;border-radius:18px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.7);font-size:26px;font-weight:700;color:#14181d;cursor:pointer}
+.navb p{flex:1;text-align:center}
+a.go,a.sec{display:flex;align-items:center;justify-content:center;border-radius:18px;font-weight:700;text-decoration:none}
+a.go{min-height:62px;background:linear-gradient(180deg,#39414b,#14181d);color:#fff;font-size:19px;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 12px 22px -8px rgba(20,24,29,.55)}
+a.sec{min-height:52px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.75);color:#14181d;font-size:17px}
+.pills{display:flex;gap:8px}
+.pills a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;border-radius:16px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.5);color:#14181d;text-decoration:none;font-size:13px}
+.pills a b{font-size:17px}
+.btn.sel{border-color:#14181d;background:#14181d0d}
+.msg{background:#fff;border-radius:14px;padding:12px;font-size:17px;border:1px solid rgba(20,24,29,.15)}
+.vie{display:inline-flex;gap:4px;vertical-align:middle;margin-right:8px}
+.vie i{width:7px;height:7px;border-radius:50%;background:#14181d;animation:vie 1.4s ease-in-out infinite}
+.vie i:nth-child(2){animation-delay:.2s}.vie i:nth-child(3){animation-delay:.4s}
+@keyframes vie{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.map{height:340px;border-radius:22px;border:1px solid rgba(255,255,255,.95);box-shadow:0 18px 36px -12px rgba(20,24,29,.3);overflow:hidden;background:#e3e7eb;z-index:0}
+.mk{width:18px;height:18px;border-radius:50%;background:linear-gradient(180deg,#fff,#dfe3e7);border:2px solid #14181d;box-shadow:0 4px 8px rgba(20,24,29,.35)}
+.mk.evt{border-radius:4px;transform:rotate(45deg)}
+.mk.vu{background:#14181d}
+.mk.sel{outline:4px solid rgba(20,24,29,.25);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}
+.chips .btn{min-height:48px;white-space:nowrap;font-size:15px;flex:none}
+.lg{display:flex;justify-content:space-between;gap:12px;align-items:center}
+button.lieu{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;min-height:56px;font-size:16px}
+button.lieu span{font-weight:400;font-size:14px;color:#464c54}
+@media (prefers-reduced-motion:reduce){.swing{animation:none}.ring{transition:none}.vie i{animation:none;opacity:.7}}
+/* ---------- DA Korlab (essais « fond LED » du 26/11) en version claire : la page est un panneau de points, les pictogrammes et les messages sont en pixels carrés, les couleurs sont celles de Korlab (cyan, ambre, vert) sur de petits panneaux graphite. ---------- */
+:root{--k-fond:#14171c;--k-cyan:#8fecf9;--k-ambre:#ffc947;--k-vert:#5ee38c;--k-gris:#c3cad4}
+body{background:radial-gradient(circle,rgba(20,24,29,.16) 1px,transparent 1.5px) 0 0/7px 7px,linear-gradient(180deg,#d3d9df,#f1f3f5) fixed}
+.app{font:600 12.5px ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.14em}
+.card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.8));border-radius:20px}
+.card>.grey:first-child{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.btn,a.sec,nav a,.pills a,.stepper button,.navb button{border-radius:14px}
+.btn.go,a.go{border-radius:14px;gap:10px;display:flex;align-items:center;justify-content:center;width:100%}
+.btn.go::before,a.go::before{content:"";width:7px;height:7px;flex:none;background:var(--k-cyan);box-shadow:0 0 8px var(--k-cyan)}
+nav a{gap:7px;font-size:15px}nav a svg{flex:none}
+.sig,.sig-ok{background:var(--k-fond);border:0;border-radius:11px;color:var(--k-cyan);box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 8px 16px -6px rgba(20,24,29,.55)}
+.sig svg{width:34px;height:34px}.sig.p svg{width:20px;height:20px}.sig.p{border-radius:7px}
+.sig .on{filter:drop-shadow(0 0 1.2px currentColor)}
+.sig-moyen,.sig-alerte{color:var(--k-ambre)}.sig-non{color:var(--k-gris)}.sig-pepite{color:var(--k-vert)}
+.bande{position:absolute;left:0;top:26%;bottom:26%;width:3px;border-radius:0 3px 3px 0;background:var(--c,var(--k-fond));box-shadow:0 0 6px -1px var(--c,transparent)}
+.led{background:var(--k-fond);border-radius:14px;padding:8px 10px;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 14px 26px -12px rgba(20,24,29,.6);line-height:0;min-height:20px}
+.led svg{width:100%;height:auto;display:block}
+.led .on{fill:var(--k-cyan);filter:drop-shadow(0 0 .35px var(--k-cyan));animation:allume .28s steps(2,end) both}
+@keyframes allume{from{opacity:0}to{opacity:1}}
+.vie i{border-radius:0;background:#0aa5bd;box-shadow:0 0 6px var(--k-cyan)}
+.mk{border-radius:3px;width:14px;height:14px;margin:4px}.mk.evt{border-radius:0;background:var(--k-ambre)}.mk.vu{background:#14181d}
+.etq svg rect,.etq svg circle{shape-rendering:crispEdges}
+@media (prefers-reduced-motion:reduce){.led .on{animation:none}}
+.op .adm{display:none!important}
+body.attente main{opacity:.6;pointer-events:none}
+
+/* Nacre — première intégration, sans changement des identifiants fonctionnels. */
+:root{--k-fond:#e4d9fa;--k-cyan:#594078;--k-ambre:#92502d;--k-vert:#24634d;--k-gris:#625a72}
+body{background:radial-gradient(ellipse at 10% 0%,#e8defa88,transparent 45%),radial-gradient(ellipse at 95% 35%,#f5c4dd55,transparent 50%),#f8f5ed;color:#29243b;font-family:system-ui,sans-serif}
+main{padding:18px 16px 110px;gap:14px}h1{font-family:system-ui,sans-serif;letter-spacing:-1px}.app{font:700 14px system-ui;letter-spacing:.08em;color:#65537f}
+.card{border-radius:28px;background:linear-gradient(155deg,#fffefa,#ffffffb8);box-shadow:0 8px 25px #65537f15,inset 0 1px white;padding:16px;overflow-wrap:anywhere}.card>.grey:first-child{font-size:15px;text-transform:none;letter-spacing:0}
+.coach{padding:18px;border:1px solid white;border-radius:28px;background:linear-gradient(125deg,#fff9e8,#e4d9fa 35%,#fff5f8 65%,#cde9e7);color:#30263f;box-shadow:0 8px 22px #65537f24;font-size:19px;min-height:80px}
+.led{background:linear-gradient(110deg,#fff9e8,#e4d9fa,#cde9e7);border:1px solid white;box-shadow:0 4px 14px #65537f20}.led g[fill="#2b323c"],.sig g[fill="#2b323c"]{fill:#65537f;opacity:.12}.led .on,.sig .on{filter:none;animation:none}
+.sig,.sig-ok{background:linear-gradient(145deg,#fff,#e4d9fa);border:1px solid white;box-shadow:0 4px 9px #65537f22;border-radius:15px}.sig-ok,.sig-pepite{background:linear-gradient(145deg,#f3ffe6,#b4edda)}.sig-alerte,.sig-moyen{background:linear-gradient(145deg,#fff0e4,#ffbc91)}
+.btn,a.sec,.stepper button,.navb button{border-radius:22px;min-height:48px;color:#29243b;transition:transform 150ms,box-shadow 150ms}.btn.go,a.go{background:linear-gradient(#f4ffbd,#e5f777);color:#29243b;border:1px solid #fff;box-shadow:0 4px 0 #b5c65e,0 8px 16px #65537f20;border-radius:24px}.btn.go::before,a.go::before{display:none}.btn.sel{background:#e4d9fa;border-color:#65537f}
+nav{position:sticky;top:8px;z-index:5;padding:6px;border-radius:23px;background:#fffdf5f2;box-shadow:0 5px 18px #65537f20}nav a{font-size:14px;min-width:0;gap:4px;flex-wrap:wrap;border-radius:17px}nav a.on{background:#e4d9fa;border-color:#b9a5df}.pills a{background:#e4d9fa88;border-radius:20px}.tag.ok{background:#d5edaa;color:#29243b}.bar div{background:#8c76c5}.map{background:#c3e2f8}.swing,.vie i{animation:none}.vie i{background:#65537f;box-shadow:none}.ring{transition:transform 320ms cubic-bezier(.2,.8,.2,1)}
+:focus-visible{outline:3px solid #65537f;outline-offset:3px}input,textarea{max-width:100%;font-family:system-ui,sans-serif}textarea{font-size:17px}.grid>*{min-width:0}summary b{white-space:normal}a.ext{display:inline-flex;align-items:center;min-height:48px}.scene{overflow:hidden}.floor{max-width:100%}
+@media(max-width:380px){nav a{font-size:12px}nav a svg{width:18px}.grid{gap:7px}.grid .btn{font-size:15px;padding:6px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.coach{position:relative;padding-left:76px}.coach::before{content:"";position:absolute;left:14px;top:17px;width:48px;height:48px;border-radius:17px;background:radial-gradient(circle at 34% 35%,#65537f 2px,transparent 3px),radial-gradient(circle at 66% 35%,#65537f 2px,transparent 3px),radial-gradient(ellipse at 50% 65%,#65537f 4px,transparent 5px),linear-gradient(145deg,#fff,#e4d9fa,#cde9e7);border:1px solid white;box-shadow:0 3px 8px #65537f25}.scene{height:210px}.rail{top:0}.ring{top:15px}.etq{background:linear-gradient(145deg,#fff9e8,#e4d9fa);border-radius:24px}.piece:nth-child(3n+2) .etq{background:linear-gradient(145deg,#fff,#f5c4dd)}.piece:nth-child(3n+3) .etq{background:linear-gradient(145deg,#fff,#c3e2f8)}.etq svg{fill:#65537f}.floor{bottom:0}.navb button{background:#fffaf0}.app{font-size:15px}
+
+/* Nacre 02 : galerie compacte, commandes stables et navigation basse */
+.scene{height:174px;background:radial-gradient(ellipse at 50% 70%,#e4d9fa88,transparent 72%);border-radius:30px}.rail,.hook,.floor,.swing>svg{display:none}.ring{top:8px}.etq{box-shadow:0 10px 24px #65537f24,inset 0 1px #fff;min-height:130px}.navb{margin:0 auto 10px;max-width:260px}.navb button{min-width:48px}.navb p{font-variant-numeric:tabular-nums}nav{position:fixed;top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),560px);box-sizing:border-box;z-index:20;backdrop-filter:blur(14px)}nav a{min-height:48px}main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}.coach{line-height:1.45}.coach::before{background:radial-gradient(circle at 34% 35%,#65537f 2px,transparent 3px),radial-gradient(circle at 66% 35%,#65537f 2px,transparent 3px),radial-gradient(ellipse at 50% 65%,#65537f 4px,transparent 5px),linear-gradient(125deg,#fff9e8,#e4d9fa,#fff5f8,#cde9e7)}.btn:active,a.go:active{transform:translateY(2px);box-shadow:none}.card details{border-top:1px solid #ded5e9;padding-top:8px}.card summary{min-height:48px}.led{display:none}
+/* Nacre 03 : accueil orienté action et journal portefeuille */
+.home-title{font-size:32px;line-height:1.1;margin:8px 0 14px;letter-spacing:-1.3px}.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px}.quick a{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:76px;text-decoration:none;color:#30263f;border:1px solid white;border-radius:22px;background:linear-gradient(145deg,#fff,#e4d9fa);box-shadow:0 4px 12px #65537f18;font-size:14px;text-align:center}.quick a:nth-child(2){background:linear-gradient(145deg,#fff,#d5edaa)}.quick a:nth-child(3){background:linear-gradient(145deg,#fff,#c3e2f8)}.quick svg{width:24px;height:24px;margin-bottom:5px}.quick a:active{transform:translateY(2px)}.coach::before{background:linear-gradient(145deg,#fff9e8,#d6c9f5,#cde9e7);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='%2365537f'%3E%3Crect x='13' y='13' width='5' height='10' rx='1'/%3E%3Crect x='30' y='13' width='5' height='10' rx='1'/%3E%3Cpath d='M13 29h5v5h12v-5h5v5h-5v5H18v-5h-5z'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(145deg,#fff9e8,#d6c9f5,#cde9e7)}.wallet-card{background:linear-gradient(125deg,#fff9e8,#e4d9fa 45%,#fff5f8 70%,#cde9e7);border:1px solid white}.wallet-card .big{font-size:36px;font-variant-numeric:tabular-nums;letter-spacing:-1.5px}.art{background:linear-gradient(145deg,#fff,#f5c4dd33);border-radius:20px;padding:14px;margin:10px 0;border:1px solid white}.etq svg{fill:#65537f}.etq{background:linear-gradient(145deg,#fff,#e4d9fa)}
+
+.stock-folder{position:relative;margin:18px 0 12px;padding:18px 14px 14px;border:1px solid #fff;border-radius:20px;background:linear-gradient(145deg,#fff8fa,#f2dced);box-shadow:0 5px 12px #65537f18}.stock-folder::before{content:"";position:absolute;top:-8px;left:15px;width:65px;height:9px;border-radius:8px 8px 0 0;background:#e8c9e2}.stock-folder .btn{min-height:48px}.stock-folder .grey{color:#59465f}
+.stock-photo{margin:12px 0;padding:12px;background:#fff9;border-radius:20px}.stock-photo img{display:block;width:100%;max-height:220px;object-fit:contain;border-radius:16px;background:#f8f5ed}.stock-photo input{max-width:100%;min-height:48px;font-size:16px}
+main{padding-bottom:calc(110px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+nav:not([hidden]){position:fixed;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,480px);z-index:1000;backdrop-filter:blur(16px);background:#fffaf0ea;border:1px solid white}
+nav a,.btn,summary{min-height:46px}nav a{flex:1;padding-inline:3px;font-size:clamp(11px,3.2vw,14px)}nav a:first-child{flex:1.28}.piece{backface-visibility:hidden}.coach.souci::after{content:'';position:absolute;left:28px;top:44px;width:22px;height:13px;background:linear-gradient(100deg,#e1d5f9,#d4e4ee);clip-path:inset(0)}.coach.souci::before{box-shadow:0 3px 12px #92502d42}
+.coach.souci::after{background:linear-gradient(#65537f,#65537f) center/18px 4px no-repeat,linear-gradient(100deg,#e1d5f9,#d4e4ee)}
+@media(prefers-reduced-motion:no-preference){.coach::before{animation:respire 4s infinite ease-in-out}.coach.souci::before{animation:none}}
+@keyframes respire{50%{transform:translateY(-2px);box-shadow:0 6px 12px #65537f38}}
+input,textarea,select{min-width:0;max-width:100%;font-size:16px}
+textarea,select{width:100%;padding:12px;border-radius:16px;background:#fffdf9;border:1px solid #d6cce3;color:inherit}
+.led{position:relative;overflow:hidden;background:linear-gradient(125deg,#fff1ce,#f3dffc 35%,#d1f6f1 73%,#fdf8ff);box-shadow:inset 0 2px 3px white,inset 0 -4px 8px #9483a321,0 8px 18px #82729221}
+.led:after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 35%,#ffffff70,transparent 63%);pointer-events:none}
+.btn:active,nav a:active{transform:translateY(2px) scale(.98)}
+@media(prefers-reduced-motion:no-preference){.led:after{animation:reflet 6s ease infinite}.wallet-card,.stock-folder{animation:ouvrir .32s ease-out}.coach{animation:ouvrir .35s ease-out}}
+@keyframes reflet{0%,30%{transform:translateX(-110%)}80%,100%{transform:translateX(110%)}}
+@keyframes ouvrir{from{transform:perspective(460px) rotateX(-9deg) translateY(6px);opacity:.5}}
+</style>
+</head>
+<body>
+<main>
+<p class="app">Les Dionysiades</p>
+<div id="led" class="led" aria-hidden="true"></div>
+<nav id="nav"><a href="#aujourdhui" id="n-aujourdhui">Aujourd’hui</a><a href="#carte" id="n-carte">Carte</a><a href="#journal" id="n-journal">Journal</a></nav>
+<section id="v-connexion" hidden><h1>Les Dionysiades</h1><div id="x-out"></div></section>
+<section id="v-aujourdhui"><h1 class="home-title">Aujourd’hui</h1><p class="coach" id="coach" aria-live="polite"></p>
+<div class="quick" aria-label="Raccourcis"><a href="#annonce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="6" width="16" height="14" rx="3"/><circle cx="12" cy="13" r="3"/></svg>Vérifier</a><a href="#journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M15 12h6v5h-6z"/></svg>Mon argent</a><a href="#chercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>Explorer</a></div><div class="scene" id="scene" role="group" aria-label="Portant tournant : les articles à chercher"><div class="rail"></div><div class="ring" id="ring"></div><div class="floor"></div></div>
+<div class="navb"><button type="button" id="prev" aria-label="Article précédent">‹</button><p id="pos" class="grey"></p><button type="button" id="next" aria-label="Article suivant">›</button></div>
+<div id="alertes" role="status"></div><div id="a-out"></div><div id="atelier"></div><details class="card"><summary>Guide pas à pas</summary><div id="guide"></div></details><button class="btn" id="notifier" hidden>Rappels à l’ouverture de l’accueil</button><p id="avis" role="status"></p></section>
+<section id="v-plan" hidden><h1>Mes étapes</h1><div id="p-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
+<section id="v-annonce" hidden><h1>Une annonce</h1><details class="card"><summary>Scanner une étiquette</summary><input id="scan" type="file" accept="image/*" capture="environment"><p id="lecture" role="status">Analyse locale de la lumière et du code-barres selon ton appareil. Vérifie la marque et les défauts.</p><button class="btn" id="vision">Décrire avec l’IA locale si disponible</button></details><div id="n-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
+<section id="v-releve" hidden><h1>Relevé du jour</h1><div id="r-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
+<section id="v-chercher" hidden><h1>À chercher</h1><div id="c-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
+<section id="v-carte" hidden><h1>Où acheter</h1><div id="k-top"></div><div id="k-map" class="map" role="application" aria-label="Carte des lieux où acheter"></div><div id="k-out"></div></section>
+<section id="v-journal" hidden><h1>Mon journal</h1><a class="sec adm" id="n-argent" href="#argent">Simuler un budget · Et si…</a><div id="j-out"></div><button hidden id="quitter" class="btn">Me déconnecter</button></section>
+<section id="v-argent" hidden><h1>Simuler mon budget</h1><p>Scénario libre. Seuls les apports du journal alimentent la caisse.</p>
+<div class="card">
+<label for="cap">Tu as combien pour commencer ?</label>
+<div class="stepper"><button type="button" id="moins" aria-label="Enlever 10 euros">−</button><input id="cap" type="number" inputmode="decimal" min="0" step="0.01"><button type="button" id="plus" aria-label="Ajouter 10 euros">+</button></div>
+</div>
+<div id="out"></div>
+<details class="card adm" id="admin"><summary><b>Réglages (Admin)</b><span class="grey">Ouvrir</span></summary><div class="grid" id="params"></div><p class="grey">Chaque réglage change tous les calculs tout de suite.</p></details>
+</section>
+</main>
+<script>
+let config = __CONFIG__;
+const CONFIG_BASE = JSON.parse(JSON.stringify(config));
+__CALC__
+const eur = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const P = [ // réglages modifiables : [libellé, chemin dans la config, pas]
+  ['Tickets pour le 1er mois', ['depart','tickets_premier_cycle'], 1], ['Prix du ticket (€)', ['transport','ticket_metro_eur'], 0.05],
+  ['Matériel (€)', ['depart','materiel_eur'], 1], ['Argent de secours (%)', ['depart','reserve_pct_du_capital'], 5],
+  ['Maximum par article (% du stock)', ['securite','max_pct_du_stock_par_article'], 1], ['Cotisations (% du prix de vente)', ['statut','cotisations_pct_du_prix_de_vente'], 0.1],
+  ['Emballage par article (€)', ['securite','emballage_par_article_eur'], 0.05], ['Frais vendeur Vinted (%)', ['vinted','frais_vendeur_pct'], 0.5],
+  ['Exemple : prix d\'achat (€)', ['exemple','achat'], 0.5], ['Exemple : prix de vente (€)', ['exemple','vente'], 0.5]];
+config.exemple = { achat: { valeur: 4, hypothese: true }, vente: { valeur: 12, hypothese: true } };
+const KEY = 'dionysiades-reglages';
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) for (const [k, val] of Object.entries(s)) { const [a, b] = k.split('.'); if (config[a] && config[a][b] && Number.isFinite(val)) config[a][b].valeur = val; } } catch (e) {}
+function save() { try { const s = {}; for (const [, [a, b]] of P) s[a + '.' + b] = config[a][b].valeur; s['depart.capital_total_eur'] = config.depart.capital_total_eur.valeur; localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+function origine(x) { return x.source ? '<span class="tag ok">Vérifié le ' + x.date.split('-').reverse().join('/') + '</span> ' + esc(x.source) : '<span class="tag">À vérifier</span> ' + esc(x.note || 'Chiffre choisi par prudence, modifiable dans les réglages.'); }
+const SIGNES = { ok: ['Oui', [".......","......#",".....#.","#...#..",".#.#...","..#....","......."]], moyen: ['Avec prudence', [".......",".......",".......","#.#.#.#",".......",".......","......."]], non: ['Non', [".......",".#...#.","..#.#..","...#...","..#.#..",".#...#.","......."]], alerte: ['Attention', ["...#...","...#...","...#...","...#...",".......","...#...","......."]], pepite: ['Pépite', ["...#...","..#.#..",".#...#.","#.....#",".#...#.","..#.#..","...#..."]] };
+const coulScore = (n) => (n >= 70 ? 'ok' : n >= 50 ? 'moyen' : 'non');
+const pixels = (rows, cl) => rows.map((r, y) => [...r].map((ch, x) => (ch === '#' ? '<rect' + (cl ? ' class="' + cl + '"' : '') + ' x="' + (x + 0.1) + '" y="' + (y + 0.1) + '" width=".8" height=".8"/>' : '')).join('')).join('');
+const eteints = (w, h) => { let r = ''; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) r += '<rect x="' + (x + 0.3) + '" y="' + (y + 0.3) + '" width=".4" height=".4"/>'; return '<g fill="#2b323c">' + r + '</g>'; };
+const COUL_SIGNE = { ok: 'var(--k-cyan)', moyen: 'var(--k-ambre)', alerte: 'var(--k-ambre)', non: 'var(--k-gris)', pepite: 'var(--k-vert)' };
+function signe(k, petit) { const [nom, rows] = SIGNES[k] || SIGNES.moyen; return '<span class="sig sig-' + k + (petit ? ' p' : '') + '" role="img" aria-label="' + nom + '"><svg viewBox="-1 -1 9 9" shape-rendering="crispEdges">' + (petit ? '' : eteints(7, 7)) + '<g fill="currentColor">' + pixels(rows, 'on') + '</g></svg></span>'; }
+// Bande d'état sur le bord gauche d'une carte, comme sur Korlab.
+const bande = (k) => '<i class="bande" style="--c:' + (COUL_SIGNE[k] || COUL_SIGNE.moyen) + '"></i>';
+// Petit panneau LED : de courts messages écrits en points, lettre 5 × 7.
+const F5 = { '0': [14,17,19,21,25,17,14], '1': [4,12,4,4,4,4,14], '2': [14,17,1,2,4,8,31], '3': [31,2,4,2,1,17,14], '4': [2,6,10,18,31,2,2], '5': [31,16,30,1,1,17,14], '6': [6,8,16,30,17,17,14], '7': [31,1,2,4,8,8,8], '8': [14,17,17,14,17,17,14], '9': [14,17,17,15,1,2,12],
+  A: [14,17,17,17,31,17,17], B: [30,17,17,30,17,17,30], C: [14,17,16,16,16,17,14], D: [28,18,17,17,17,18,28], E: [31,16,16,30,16,16,31], F: [31,16,16,30,16,16,16], G: [14,17,16,23,17,17,15], H: [17,17,17,31,17,17,17], I: [14,4,4,4,4,4,14], J: [7,2,2,2,2,18,12], K: [17,18,20,24,20,18,17], L: [16,16,16,16,16,16,31], M: [17,27,21,21,17,17,17],
+  N: [17,17,25,21,19,17,17], O: [14,17,17,17,17,17,14], P: [30,17,17,30,16,16,16], Q: [14,17,17,17,21,18,13], R: [30,17,17,30,20,18,17], S: [15,16,16,14,1,1,30], T: [31,4,4,4,4,4,4], U: [17,17,17,17,17,17,14], V: [17,17,17,17,17,10,4], W: [17,17,17,21,21,21,10], X: [17,17,10,4,10,17,17], Y: [17,17,17,10,4,4,4], Z: [31,1,2,4,8,16,31],
+  ' ': [0,0,0,0,0,0,0], ':': [0,12,12,0,12,12,0], '.': [0,0,0,0,0,12,12], '-': [0,0,0,31,0,0,0], '/': [0,1,2,4,8,16,0], '+': [0,4,4,31,4,4,0], '!': [4,4,4,4,4,0,4], '?': [14,17,1,2,4,0,4], '€': [6,9,28,8,28,9,6] };
+const LED_COLS = 84;
+function ledSvg(txt) { const t = String(txt).normalize('NFD').replace(/[^ -~€]/g, '').toUpperCase().slice(0, 13); let x = Math.max(1, Math.floor((LED_COLS - t.length * 6 + 1) / 2)), r = '';
+  for (const ch of t) { const g = F5[ch] || F5[' ']; for (let y = 0; y < 7; y++) for (let c = 0; c < 5; c++) if (g[y] & (16 >> c)) r += '<rect class="on" x="' + (x + c + 0.1) + '" y="' + (y + 1.1) + '" width=".8" height=".8" style="animation-delay:' + (x + c) * 9 + 'ms"/>'; x += 6; }
+  return '<svg viewBox="0 0 ' + LED_COLS + ' 9" shape-rendering="crispEdges">' + eteints(LED_COLS, 9) + r + '</svg>'; }
+let ledMsgs = [], ledI = 0;
+function ledMontrer() { const e = document.getElementById('led'); if (e) e.innerHTML = ledMsgs.length ? ledSvg(ledMsgs[ledI % ledMsgs.length]) : ''; }
+function led(liste) { const sg = liste.join('|'); if (sg === led.sig) return; led.sig = sg; ledMsgs = liste; ledI = 0; ledMontrer(); }
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function ligne(nom, montant, pourquoi, src) { return '<details><summary><span>' + nom + '</span><b>' + eur(montant) + '</b></summary><p class="why">' + pourquoi + '</p><p class="why">' + src + '</p></details>'; }
+function render() {
+  const out = document.getElementById('out'), c = config, d = c.depart;
+  let r;
+  try { r = repartitionCapital(c); } catch (e) {
+    out.innerHTML = '<div class="card alert"><div class="row">' + signe('non') + '<p class="big">Pas assez pour commencer.</p></div><p>Il ne reste rien pour acheter des articles.</p><p class="grey">Ajoute de l\'argent, ou baisse les trajets et le matériel dans les réglages.</p></div>'; return; }
+  const a = c.exemple.achat.valeur, v2 = c.exemple.vente.valeur;
+  let h = '<div class="card"><p class="grey">Voici où va ton argent. Touche une ligne pour comprendre.</p>'
+    + ligne('Pour acheter des articles', r.stock, 'C\'est ce qui reste quand on a mis de côté les trajets, le matériel et l\'argent de secours.', 'Calcul : ' + eur(r.total) + ' − ' + eur(r.transport) + ' − ' + eur(r.materiel) + ' − ' + eur(r.reserve) + (r.creation ? ' − ' + eur(r.creation) : '') + '.')
+    + ligne('Pour les trajets', r.transport, d.tickets_premier_cycle.valeur + ' tickets à ' + eur(c.transport.ticket_metro_eur.valeur) + '.', origine(c.transport.ticket_metro_eur))
+    + ligne('Pour le matériel', r.materiel, 'Ruban adhésif, mètre, emballages.', origine(d.materiel_eur))
+    + ligne('On n\'y touche pas', r.reserve, 'C\'est l\'argent de secours : ' + d.reserve_pct_du_capital.valeur + ' % de ce que tu as.', origine(d.reserve_pct_du_capital)) + '</div>';
+  h += '<div class="card"><div class="row">' + signe('alerte') + '<p class="big">Règle d\'or</p></div><p>Dans l\'idéal, pas plus de <b>' + eur(r.maxParArticle) + '</b> par article. Plus, seulement pour une pépite.</p><p class="grey">C\'est ' + c.securite.max_pct_du_stock_par_article.valeur + ' % de l\'argent des articles. Un seul mauvais achat ne doit pas tout bloquer.</p></div>';
+  if (a > 0 && v2 > 0) {
+    const g = gainArticle({ achat: a, vente: v2 }, c), f = feu({ achat: a, vente: v2, stockTotal: r.stock }, c);
+    const col = { vert: 'ok', orange: 'moyen', rouge: 'non' }[f.couleur];
+    h += '<div class="card"><p class="grey">Un exemple</p><p>Tu achètes <b>' + eur(a) + '</b>. Tu vends <b>' + eur(v2) + '</b>.</p><div class="row">' + signe(col) + '<p class="big">Il te reste ' + eur(g.gain) + '</p></div><p class="grey">' + esc(f.raison) + '</p>'
+      + '<details><summary><span>Pourquoi ?</span><span class="grey">Voir le calcul</span></summary><p class="why">' + eur(v2) + ' − ' + eur(a) + ' (achat) − ' + eur(g.cotisations) + ' (cotisations) − ' + eur(g.fraisVinted) + ' (frais Vinted) − ' + eur(g.emballage) + ' (emballage) = ' + eur(g.gain) + '.</p><p class="why">Cotisations : ' + origine(c.statut.cotisations_pct_du_prix_de_vente) + '</p><p class="why">Frais Vinted : ' + origine(c.vinted.frais_vendeur_pct) + '</p></details>'
+      + '<p>Pour vendre ' + eur(v2) + ', paie au maximum <b>' + eur(prixAchatMax({ vente: v2 }, c)) + '</b>.</p></div>';
+    if (a <= r.stock) {
+      h += '<div class="card"><p class="grey">Si tu achètes ' + bilanCycle({ achat: a, vente: v2 }, c).nb + ' articles comme ça</p>';
+      for (const [txt, part] of [['Tu vends tout', 1], ['Tu en vends 7 sur 10', 0.7], ['Tu en vends 4 sur 10', 0.4]]) {
+        const b = bilanCycle({ achat: a, vente: v2, partVendue: part }, c), ok = b.resultat >= 0;
+        h += '<details><summary><span class="row">' + signe(ok ? 'ok' : 'non', 1) + '' + txt + '</span><b>' + (ok ? '+ ' : '− ') + eur(Math.abs(b.resultat)) + '</b></summary><p class="why">' + b.vendus + ' articles vendus. Tu as dépensé ' + eur(b.depense) + ' (articles, emballage, trajets). Tu as reçu ' + eur(b.encaisse) + ' après cotisations.</p></details>';
+      }
+      h += '<p class="grey">Ce sont des calculs sur un exemple. Ce n\'est pas une promesse.</p></div>';
+    }
+  }
+  out.innerHTML = h;
+}
+const cap = document.getElementById('cap');
+function setCap(n) { if (!Number.isFinite(n) || n < 0) n = 0; config.depart.capital_total_eur.valeur = n; cap.value = n; save(); render(); }
+cap.addEventListener('input', () => { const n = parseFloat(cap.value); config.depart.capital_total_eur.valeur = Number.isFinite(n) && n >= 0 ? n : 0; save(); render(); });
+document.getElementById('moins').addEventListener('click', () => setCap(config.depart.capital_total_eur.valeur - 10));
+document.getElementById('plus').addEventListener('click', () => setCap(config.depart.capital_total_eur.valeur + 10));
+document.getElementById('params').innerHTML = P.map(([lab, [a, b], step], i) => '<label for="p' + i + '">' + lab + '<input id="p' + i + '" type="number" inputmode="decimal" min="0" step="' + step + '" value="' + config[a][b].valeur + '"></label>').join('');
+P.forEach(([, [a, b]], i) => document.getElementById('p' + i).addEventListener('input', (e) => { const n = parseFloat(e.target.value); if (Number.isFinite(n) && n >= 0) { config[a][b].valeur = n; annRes=null; save(); render(); renderJournal();
+    if (CLOUD && role === 'admin' && a !== 'exemple') sb.from('reglages').update({ valeur: n, hypothese: true, source: 'Modifié par l\'Admin', date_source: auj(), maj_le: new Date().toISOString() }).eq('domaine', a).eq('cle', b).then(() => {}); } }));
+cap.value = config.depart.capital_total_eur.valeur; render();
+
+// ---------- Journal ----------
+__JOURNAL__
+const JKEY = 'dionysiades-journal';
+let etat = etatVide(), formulaire = null, erreur = '', csvVisible = false, pre = {};
+try { const s = JSON.parse(localStorage.getItem(JKEY) || 'null'); if (s && Array.isArray(s.articles) && Array.isArray(s.apports) && Array.isArray(s.depenses)) etat = s; } catch (e) {}
+const auj = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function agir(f) { let nv; try { nv = f(); } catch (e) { erreur = e.message; renderJournal(); return; }
+  annRes=null;
+  if (!CLOUD) { try { localStorage.setItem(JKEY, JSON.stringify(nv)); } catch (e) { erreur='Stockage indisponible. Rien enregistré.'; renderJournal(); return; } etat=nv; erreur=''; formulaire=null; pre={}; majLed(); renderJournal(); return; }
+  envoyer(ecritures(etat, nv), () => { erreur = ''; formulaire = null; pre = {}; }, (m) => { erreur = m; }); }
+const num = (id) => parseFloat((document.getElementById(id) || {}).value);
+const txt = (id) => ((document.getElementById(id) || {}).value || '');
+const FORMS = {
+  achat: { titre: 'J\'ai acheté', champs: [['f-nom', 'C\'est quoi ?', 'text'], ['f-prix', 'Total payé, frais compris (€)', 'number'], ['f-ou', 'Acheté où, ou à qui ?', 'text'], ['f-est', 'Prix de vente prévu (€)', 'number']],
+    ok: () => { if (!achatsAutorises(faites)) throw new Error('Fais d\'abord tes 4 démarches.'); return ajouterAchat(etat, { nom: txt('f-nom'), prix: num('f-prix'), date: auj(), origine: txt('f-ou'), venteEstimee: num('f-est') || 0 }, config); } },
+  apport: { titre: 'J\'ai mis de l\'argent', champs: [['f-prix', 'Combien ? (€)', 'number']], ok: () => ajouterApport(etat, { montant: num('f-prix'), date: auj() }) },
+  transport: { titre: 'J\'ai payé un trajet', champs: [['f-prix', 'Combien ? (€)', 'number']], ok: () => ajouterDepense(etat, { type: 'transport', montant: num('f-prix'), date: auj() }) },
+  autre: {titre:'Autres frais',champs:[['f-prix','Montant débité (€)','number'],['f-nom','Motif','text']],ok:()=>ajouterDepense(etat,{type:'autre',montant:num('f-prix'),date:auj(),note:txt('f-nom')})},
+  materiel: { titre: 'J\'ai acheté du matériel', champs: [['f-prix', 'Combien ? (€)', 'number'], ['f-nom', 'C\'est quoi ?', 'text']], ok: () => ajouterDepense(etat, { type: 'materiel', montant: num('f-prix'), date: auj(), note: txt('f-nom') }) } };
+// Photos privées du journal local, jamais envoyées au serveur.
+const PHOTO_KEY = 'dionysiades-stock-photos-v1';
+function photosStock() { try { return JSON.parse(localStorage.getItem(PHOTO_KEY) || '{}') || {}; } catch (_) { return {}; } }
+function photoStock(id) { const p = photosStock()[id]; return typeof p === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p) ? p : ''; }
+async function ajouterPhotoStock(id, file) {
+  if (CLOUD || !etat.articles.some(a => a.id === id)) return;
+  if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 12000000) throw new Error('Photo JPEG, PNG ou WebP de 12 Mo maximum.');
+  const bitmap = await createImageBitmap(file);
+  try { const ratio = Math.min(1, 640 / Math.max(bitmap.width, bitmap.height)); const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(bitmap.width * ratio)); canvas.height = Math.max(1, Math.round(bitmap.height * ratio)); const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.drawImage(bitmap,0,0,canvas.width,canvas.height); const p = photosStock(); p[id] = canvas.toDataURL('image/jpeg', .72); localStorage.setItem(PHOTO_KEY, JSON.stringify(p)); } finally { bitmap.close(); }
+}
+function renderJournal() {
+  const o = document.getElementById('j-out'), b = bilan(etat, config, auj());
+  let h = CLOUD ? '' : '<p class="grey">Ces données restent sur cet appareil pour l\'instant.</p>';
+  if (!etat.apports.length) h += '<div class="card"><p class="big">Commence ici.</p><p>Dis-moi combien tu as mis.</p></div>';
+  else {
+    const neg = b.disponible <= 0;
+    h += '<div class="card wallet-card' + (neg ? ' alert' : '') + '"><p class="grey">Tu peux dépenser</p><p class="big">' + eur(Math.max(0, b.disponible)) + '</p><p>Dans l\'idéal, pas plus de <b>' + eur(b.maxParArticle) + '</b> par article.</p><p class="grey">Ne dépasse jamais le disponible, tous frais compris.</p>'
+      + '<details><summary><span>Pourquoi ?</span><span class="grey">Voir le calcul</span></summary><p class="why">En caisse : ' + eur(b.tresorerie) + '.</p><p class="why">On enlève : ' + eur(b.reserve) + ' (on n\'y touche pas), ' + eur(b.resteTransport) + ' (trajets à venir), ' + eur(b.resteMateriel) + ' (matériel à venir), ' + eur(b.cotisations) + ' (cotisations à payer).</p></details></div>';
+    for (const a of b.dorment) h += '<div class="card"><div class="row">' + signe('alerte') + '<p><b>' + esc(a.nom) + '</b> ne se vend pas depuis ' + config.securite.jours_avant_alerte_stock.valeur + ' jours. Vérifie la demande et les annonces comparables avant de modifier le prix.</p></div></div>';
+  }
+  if (formulaire) { const f = FORMS[formulaire];
+    h += '<div class="card"><p class="big">' + f.titre + '</p>' + f.champs.map(([id, lab, type]) => '<label for="' + id + '">' + lab + '<input id="' + id + '" type="' + type + '"' + (type === 'number' ? ' inputmode="decimal" min="0" step="0.5"' : '') + ' value="' + esc(pre[id] || '') + '"></label>').join('')
+      + (erreur ? '<p class="err">' + esc(erreur) + '</p>' : '') + '<button type="button" class="btn go" data-ok="1">C\'est noté</button><button type="button" class="btn" data-form="">Annuler</button></div>';
+  } else h += '<div class="grid">' + (etat.apports.length ? (achatsAutorises(faites) ? '<button type="button" class="btn go" data-form="achat" style="grid-column:1/3">J\'ai acheté</button>' : '<p class="grey" style="grid-column:1/3">Les achats s\'ouvrent après tes 4 démarches. Regarde « Aujourd\'hui ».</p>') + '<button type="button" class="btn" data-form="transport">J\'ai payé un trajet</button><button type="button" class="btn" data-form="materiel">Matériel</button><button class="btn" data-form="autre">Autres frais</button>' : '') + '<button type="button" class="btn' + (etat.apports.length ? '' : ' go') + '" data-form="apport" style="grid-column:1/3">J\'ai mis de l\'argent</button></div>' + (erreur ? '<p class="err">' + esc(erreur) + '</p>' : '');
+  h += blocCorrection();
+  if (etat.articles.length) { h += '<div class="card"><p class="grey">Mes articles</p>';
+    for (const a of etat.articles.slice().reverse()) { const suiv = STATUTS[STATUTS.indexOf(a.statut) + 1];
+      h += '<div class="art stock-folder"><div class="row" style="justify-content:space-between"><b>' + esc(a.nom) + '</b><span class="tag' + (a.statut === 'payé' ? ' ok' : '') + '">' + a.statut + '</span></div><p class="grey">Acheté ' + eur(a.achat.prix) + (a.vente ? ' · vendu ' + eur(a.vente.prix) : '') + '</p>';
+      if (!CLOUD) { const photo = photoStock(a.id); h += '<div class="stock-photo">' + (photo ? '<img alt="Photo de ton article" src="' + photo + '"><button type="button" class="btn" data-photo-remove="' + a.id + '">Retirer la photo</button>' : '') + '<label>Photo privée sur cet appareil<input type="file" accept="image/jpeg,image/png,image/webp" data-stock-photo="' + a.id + '"></label></div>'; }
+      if (a.statut === 'en ligne') h += '<label for="v' + a.id + '">Vendu combien ? (€)<input id="v' + a.id + '" type="number" inputmode="decimal" min="0" step="0.5"></label><button type="button" class="btn go" data-vendre="' + a.id + '">C\'est vendu</button>';
+      else if (suiv) h += '<button type="button" class="btn" data-avancer="' + a.id + '">C\'est ' + suiv + '</button>';
+      if(a.statut==='payé' && a.vente.prix>0) h+='<details><summary>Corriger un encaissement</summary><label>Nouveau débit confirmé (€)<input type="number" step=".01" inputmode="decimal" id="deb'+a.id+'"></label><label><input type="checkbox" id="ret'+a.id+'"> Article récupéré et solde entièrement remboursé</label><button class="btn" data-debit="'+a.id+'">Confirmer le débit</button></details>';
+      for(const x of a.corrections||[]) h+='<p>'+esc(x.date)+' · '+esc(x.type)+' · −'+eur(x.debit)+'</p>';
+      if(a.statut==='payé'&&a.vente.prix===0)h+='<button class="btn" data-recu="'+a.id+'">Retour reçu · remettre en stock sans débit</button>';
+      h+=aideStock(a);
+      if (a.vente && a.statut !== 'payé') h += '<button type="button" class="btn" data-annuler="' + a.id + '">Annuler · article en ma possession</button>';
+      h += '</div>'; }
+    h += '</div>'; }
+  if (etat.apports.length) h += '<details class="card adm"><summary><b>Tous les chiffres (Admin)</b><span class="grey">Ouvrir</span></summary>'
+    + [['Argent mis', b.apports], ['Achats d\'articles', b.achats], ['Trajets, matériel, autres', b.depenses], ['Encaissé brut', b.brut], ['Remboursé', b.remboursements], ['Ventes payées nettes', b.encaisse], ['Ventes à recevoir', b.aRecevoir], ['Cotisations à payer', b.cotisations], ['Frais Vinted', b.fraisVinted], ['En caisse', b.tresorerie], ['Stock pas encore vendu', b.stockImmobilise], ['Bénéfice sur les ventes payées', b.benefice]].map(([l, n]) => '<div class="row" style="justify-content:space-between"><span>' + l + '</span><b>' + (n < 0 ? '− ' : '') + eur(Math.abs(n)) + '</b></div>').join('')
+    + '<p class="grey">' + b.nbEnStock + ' en stock · ' + b.nbVendus + ' vendus · erreur moyenne des prix prévus : ' + (b.erreurMoyennePct === null ? 'pas encore de vente' : b.erreurMoyennePct + ' %') + '</p>'
+    + blocSaisiesAdmin() + '<button type="button" class="btn" data-csv="1">Copier pour le comptable</button>' + (csvVisible ? '<textarea readonly aria-label="Journal au format CSV">' + esc(exportCSV(etat)) + '</textarea>' : '') + '</details>';
+  o.innerHTML = (erreur && !formulaire ? '<p role=alert>'+esc(erreur)+'</p>':'')+h;
+}
+document.getElementById('j-out').addEventListener('click', (ev) => { const d = (ev.target.closest('button') || {}).dataset; if (!d) return;
+  if (d.photoRemove && !CLOUD) { try { const p = photosStock(); delete p[d.photoRemove]; localStorage.setItem(PHOTO_KEY, JSON.stringify(p)); erreur = ''; } catch (_) { erreur = 'Impossible de retirer la photo.'; } renderJournal(); }
+  else if ('suppr' in d) { aSupprimer = d.suppr || null; erreur = ''; renderJournal(); }
+  else if (d.ouisuppr && aSupprimer) { const [table, id] = aSupprimer.split(':'); envoyer([{ table, type: 'delete', id: Number(id) }], () => { erreur = ''; }, (m) => { erreur = m; aSupprimer = null; }); }
+  else if ('form' in d) { formulaire = d.form || null; erreur = ''; pre = {}; renderJournal(); }
+  else if (d.ok) { pre = {}; for (const [id] of FORMS[formulaire].champs) pre[id] = txt(id); agir(FORMS[formulaire].ok); }
+  else if (d.avancer) agir(() => avancer(etat, +d.avancer, auj()));
+  else if (d.vendre) agir(() => vendre(etat, +d.vendre, { prix: num('v' + d.vendre), date: auj() }));
+  else if(d.recu) agir(()=>rembourser(etat,+d.recu,0,auj(),true));
+  else if(d.debit) agir(()=>rembourser(etat,+d.debit,num('deb'+d.debit),auj(),document.getElementById('ret'+d.debit).checked));
+  else if (d.annuler) agir(() => annulerVente(etat, +d.annuler, auj()));
+  else if (d.csv) { csvVisible = true; renderJournal(); try { navigator.clipboard.writeText(exportCSV(etat)).catch(() => {}); } catch (e) {} } });
+document.getElementById('j-out').addEventListener('change', async (ev) => { const el = ev.target; if (!el.dataset || !el.dataset.stockPhoto || !el.files || !el.files[0]) return; try { await ajouterPhotoStock(Number(el.dataset.stockPhoto), el.files[0]); erreur = ''; } catch (_) { erreur = 'Photo non enregistrée : format ou stockage indisponible.'; } renderJournal(); });
+__PLAN__
+const PKEY = 'dionysiades-plan';
+let faites = [];
+try { const s = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (Array.isArray(s)) faites = s.filter((id) => ETAPES.some((e) => e.id === id)); } catch (e) {}
+const BRAVOS = ['Bravo, c\'est parti !', 'Super, continue !', 'Encore une de faite !', 'Tu avances bien !'];
+function renderAujourdhui() { renderPlan(); renderAccueil(); }
+function renderPlan() {
+  const o = document.getElementById('p-out'), p = prochaineEtape(faites), av = avancement(faites);
+  let h = '<div class="card"><div class="bar"><div style="width:' + av.pct + '%"></div></div><p class="grey">' + av.faites + ' étapes faites sur ' + av.total + (av.faites ? '. ' + BRAVOS[av.faites % BRAVOS.length] : '.') + '</p></div>';
+  if (p) { const c = p.cout ? eur(config[p.cout[0]][p.cout[1]].valeur) + (p.coutTexte ? ' ' + p.coutTexte : '') : p.coutTexte;
+    h += '<div class="card"><p class="grey">Semaine ' + p.semaine + ' · à faire maintenant</p><p class="big">' + esc(p.titre) + '</p><p>' + esc(p.pourquoi) + '</p>'
+      + '<div class="row" style="justify-content:space-between"><span class="grey">Coût</span><b>' + esc(c) + '</b></div><div class="row" style="justify-content:space-between"><span class="grey">Temps</span><b>environ ' + p.minutes + ' min</b></div>'
+      + (p.lien ? '<a class="ext" href="' + esc(p.lien) + '" target="_blank" rel="noopener">Ouvrir le site</a>' : '')
+      + '<button type="button" class="btn go" data-fait="' + p.id + '">C\'est fait</button>'
+      + '<details><summary><span>D\'où ça vient ?</span><span class="grey">Voir</span></summary><p class="why">' + (p.source ? 'Source : ' + esc(p.source) : 'Conseil du plan de démarrage. Le temps indiqué est une estimation.') + '</p><p class="why">À faire valider par un professionnel pour les démarches.</p></details></div>';
+  } else h += '<div class="card"><p class="big">Les 30 jours sont finis.</p><p>Regarde ton journal avec Cyrille.</p></div>';
+  if (CLOUD && role === 'admin' && faites.length) { const der = ETAPES.find((e) => e.id === faites[faites.length - 1]);
+    h += '<details class="card adm"><summary><b>Étapes (Admin)</b><span class="grey">Ouvrir</span></summary><p class="grey">Dernière étape cochée</p><p>' + esc(der.titre) + '</p><button type="button" class="btn" data-defaire="' + der.id + '">Décocher cette étape</button></details>'; }
+  o.innerHTML = h;
+}
+document.getElementById('p-out').addEventListener('click', (ev) => { const d = (ev.target.closest('button') || {}).dataset; if (!d) return;
+  if (d.defaire) { if (CLOUD && role === 'admin' && d.defaire === faites[faites.length - 1]) envoyer([{ table: 'plan_etapes', type: 'delete', cle: 'etape_id', id: d.defaire }], () => {}, () => {}); return; }
+  if (!d.fait) return;
+  let nf; try { nf = valider(faites, d.fait); } catch (e) { return; }
+  if (!CLOUD) { faites = nf; try { localStorage.setItem(PKEY, JSON.stringify(faites)); } catch (e) {} renderAujourdhui(); renderJournal(); return; }
+  envoyer([{ table: 'plan_etapes', type: 'insert', ligne: { etape_id: d.fait } }], () => {}, () => {}); });
+__RELEVE__
+let TENDANCES = __TENDANCES__;
+const RKEY = 'dionysiades-releves';
+let releves = [], rel = null, relErr = '';
+try { const s = JSON.parse(localStorage.getItem(RKEY) || 'null'); if (Array.isArray(s)) releves = s.filter((r) => r && r.nom && r.date && Number.isFinite(r.prix)); } catch (e) {}
+const choix = (k) => '<div class="grid" style="grid-template-columns:1fr 1fr 1fr">' + [['peu', 'Peu'], ['moyen', 'Moyen'], ['beaucoup', 'Beaucoup']].map(([v, l]) => '<button type="button" class="btn" data-' + k + '="' + v + '">' + l + '</button>').join('') + '</div>';
+function renderReleve() {
+  const o = document.getElementById('r-out'), n = releves.filter((r) => r.date === auj()).length;
+  if (!rel) { const t = aRelever(TENDANCES, releves, auj());
+    if (!t) { o.innerHTML = '<div class="card"><p class="big">Tout est relevé.</p><p>Merci ! À demain.</p></div>'; return; }
+    if (n) { o.innerHTML = '<div class="card"><p class="big">Merci, c\'est noté !</p><p>' + n + ' relevé' + (n > 1 ? 's' : '') + ' aujourd\'hui. Un seul suffit.</p><button type="button" class="btn" data-encore="1">J\'en fais un autre</button></div>'; return; }
+    rel = { nom: t.nom, recherche: t.recherche || t.nom, etape: 0 }; }
+  const pas = '<p class="grey">Question ' + (rel.etape + 1) + ' sur 4</p><div class="bar"><div style="width:' + (rel.etape + 1) * 25 + '%"></div></div>';
+  const corps = [
+    '<p class="big">Ouvre Vinted.</p><p>Tape dans la recherche :</p><p class="big">« ' + esc(rel.recherche) + ' »</p><p class="grey">Pour : ' + esc(rel.nom) + '</p><button type="button" class="btn go" data-suite="1">C\'est fait</button>',
+    '<p class="big">Il y a beaucoup d\'annonces ?</p>' + choix('offre'),
+    '<p class="big">Les 5 premières ont beaucoup de cœurs ?</p><p class="grey">Le cœur montre combien de gens aiment l\'article.</p>' + choix('interet'),
+    '<p class="big">Quel prix tu vois le plus souvent ?</p><label for="r-prix">Prix en euros<input id="r-prix" type="number" inputmode="decimal" min="0" step="0.5"></label>' + (relErr ? '<p class="err">' + esc(relErr) + '</p>' : '') + '<button type="button" class="btn go" data-fin="1">C\'est noté</button>'][rel.etape];
+  o.innerHTML = '<div class="card">' + pas + corps + '</div>';
+}
+document.getElementById('r-out').addEventListener('click', (ev) => { const d = (ev.target.closest('button') || {}).dataset; if (!d) return;
+  if (d.encore) { const t = aRelever(TENDANCES, releves, auj()); rel = t ? { nom: t.nom, recherche: t.recherche || t.nom, etape: 0 } : null; if (!t) releves = releves.slice(); }
+  else if (!rel) return;
+  else if (d.suite) rel.etape = 1;
+  else if (d.offre) { rel.offre = d.offre; rel.etape = 2; }
+  else if (d.interet) { rel.interet = d.interet; rel.etape = 3; }
+  else if (d.fin) { let nr; try { nr = ajouterReleve(releves, { date: auj(), nom: rel.nom, offre: rel.offre, interet: rel.interet, prix: num('r-prix') }); } catch (e) { relErr = e.message; renderReleve(); return; }
+    if (!CLOUD) { releves = nr; rel = null; relErr = ''; try { localStorage.setItem(RKEY, JSON.stringify(releves)); } catch (e) {} }
+    else { const l = nr[nr.length - 1]; envoyer([{ table: 'releves', type: 'insert', ligne: l }], () => { rel = null; relErr = ''; }, (m) => { relErr = m; }); return; } }
+  renderReleve(); });
+function renderChercher() {
+  const o = document.getElementById('c-out'), b = bilan(etat, config, auj());
+  let h = '<p class="grey">Tendances enregistrées le ' + TENDANCES[0].date.split('-').reverse().join('/') + '. Les relevés personnels complètent ces données ; ils ne prouvent pas une vente.</p>';
+  for (const t of classement(TENDANCES, releves, auj(), config)) {
+    const col = coulScore(t.score);
+    let prix = '<p class="grey">Fais le relevé pour connaître le prix.</p>';
+    if (t.prixCourant) { let m = prixAchatMax({ vente: t.prixCourant }, config); m = Math.min(m, b.maxParArticle, Math.max(0,b.disponible));
+      prix = m > 0 ? '<p>Prix médian relevé (vente non confirmée) : <b>' + eur(t.prixCourant) + '</b>. Paie dans l\'idéal <b>' + eur(m) + '</b> au plus, frais inclus.</p>' : '<p>Prix médian relevé (vente non confirmée) : <b>' + eur(t.prixCourant) + '</b>. Aucun budget d’achat conseillé actuellement.</p>'; }
+    h += '<div class="card"><div class="row">' + signe(col) + '<p class="big">' + esc(t.nom) + '</p></div><p>' + esc(t.raison) + '.</p>' + prix
+      + '<details><summary><span>Pourquoi ?</span><span class="grey">Score ' + t.score + ' sur 100</span></summary><p class="why">Score de l\'agent : ' + t.scoreAgent + '. ' + (t.confirme ? 'Tes ' + t.nbReleves + ' relevés le changent de ' + (t.ajustement > 0 ? '+' : '') + t.ajustement + '.' : t.nbReleves ? 'Un relevé : il en faut ' + config.releve.min_releves.valeur + ' pour changer le score.' : 'Pas encore de relevé.') + '</p><p class="why">Confiance : ' + esc(t.confiance) + '. Source : ' + sourceVeille(t) + '</p></details></div>';
+  }
+  o.innerHTML = h;
+}
+__ANNONCE__
+// ---------- Accueil : le portant qui tourne ----------
+const PICTOS = { Jouets: ["...###...","..#...#..",".#.#.#.#.",".#.....#.",".#.#.#.#.",".#.....#.",".#.#.#.#.","..#...#..","...###..."], Livres: ["#########","#...#...#","#.#.#.#.#","#...#...#","#.#.#.#.#","#...#...#","#.#.#.#.#","#...#...#","#########"], Pulls: ["..##.##..",".#######.","#########","##.###.##","#..###..#","#..###..#","...###...","...###...","...###..."], Jeans: ["..#####..","..#####..","..#####..","..##.##..","..##.##..","..##.##..","..##.##..","..##.##..","..##.##.."], Tenues: ["...#.#...","...###...","...###...","..#####..","..#####..",".#######.",".#######.","#########","#########"], Manteaux: ["..##.##..",".#######.","#########","#########","#.#####.#","#.#####.#","..#####..","..#####..","..#####.."] };
+const PICTO_DEFAUT = ["..#####..",".#######.","#########","#.#####.#","#.#####.#","..#####..","..#####..","..#####..","..#...#.."];
+const pictoDe = (nom) => PICTOS[Object.keys(PICTOS).find((k) => nom.startsWith(k))] || PICTO_DEFAUT;
+const svgPicto = (rows) => '<svg aria-hidden="true" width="76" height="76" viewBox="0 0 9 9" fill="#14181d" shape-rendering="crispEdges">' + pixels(rows) + '</svg>';
+const NAVP = { aujourdhui: ["....#....","...###...","..#####..",".#######.","#########",".#.....#.",".#.###.#.",".#.#.#.#.",".###.###."], carte: ["..#####..",".#######.",".##...##.",".##...##.",".#######.","..#####..","...###...","....#....","........."], journal: [".#######.",".#.....#.",".#.###.#.",".#.....#.",".#.###.#.",".#.....#.",".#.##..#.",".#.....#.",".#######."], argent: ["...#.#...","..#####..",".##...##.","##.....##",".#..#..#.","##.....##",".##...##.","..#####..","...#.#..."] };
+for (const [k, rows] of Object.entries(NAVP)) { const a = document.getElementById('n-' + k); if (a && !a._px) { a._px = 1; a.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 9 9" fill="currentColor" shape-rendering="crispEdges">' + pixels(rows) + '</svg>' + a.textContent; } }
+const CINTRE = '<svg class="hanger" aria-hidden="true" width="112" height="28" viewBox="0 0 120 30" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M60 2v8M60 10 8 26h104z"/></svg>';
+
+const RAYON = 178; let portant = [], angleP = 0, devant = 0, signature = '', dejaSalue = false;
+const calme = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function dire(txt) { const c = document.getElementById('coach'); if (c._dit === txt) return; c._dit = txt; clearInterval(dire.t); c.classList.toggle('souci',/attention|attente|impossible/i.test(txt)); c.textContent = txt;
+  if(window.matchMedia?.('(prefers-reduced-motion:no-preference)').matches && c.animate)c.animate([{clipPath:'inset(0 95% 0 0 round 24px)'},{clipPath:'inset(0 0 0 0 round 24px)'}],{duration:380,easing:'ease-out'}); }
+function poserPortant() { const ring = document.getElementById('ring'), n = portant.length; if (!n) return; const pas = 360 / n;
+  ring.style.transform = 'translateZ(-' + RAYON + 'px) rotateY(' + angleP + 'deg)'; devant = ((Math.round(-angleP / pas) % n) + n) % n;
+  [...(ring.children || [])].forEach((p, i) => { const d = Math.min((i - devant + n) % n, (devant - i + n) % n); p.style.opacity = d === 0 ? 1 : d === 1 ? 0.78 : 0; }); }
+function allerA(i) { const n = portant.length; if (!n) return; const d = ((-i * 360 / n - angleP) % 360 + 540) % 360 - 180; angleP += d; poserPortant(); ficheAccueil(); }
+function renderAccueil() {
+  portant = classement(TENDANCES, releves, auj(), config); const sig = portant.map((t) => t.nom + t.score).join('|');
+  if (sig !== signature) { signature = sig; const pas = 360 / (portant.length || 1);
+    document.getElementById('ring').innerHTML = portant.map((t, i) => '<div class="piece" data-i="' + i + '" style="transform:rotateY(' + i * pas + 'deg) translateZ(' + RAYON + 'px)"><div class="swing" style="animation-delay:' + (-i * 0.6) + 's"><div class="hook"></div>' + CINTRE + '<div class="etq">' + svgPicto(pictoDe(t.nom)) + '<span>' + esc(t.nom) + '</span>' + signe(coulScore(t.score), 1) + '</div></div></div>').join('');
+    angleP = 0; }
+  poserPortant(); ficheAccueil(); outils(); }
+function ficheAccueil() { const o = document.getElementById('a-out'), t = portant[devant]; if (!t) { o.innerHTML = '<div class="card"><p>Aucune piste disponible pour le moment.</p></div>'; return; }
+  const b = bilan(etat, config, auj()), ouvert = achatsAutorises(faites), av = avancement(faites);
+  document.getElementById('pos').textContent = (devant + 1) + ' sur ' + portant.length;
+  dire(b.aRecevoir>0?'En attente · '+eur(b.aRecevoir)+'. Confirme seulement les paiements reçus.':'Piste à vérifier : ' + t.nom + '. Les tendances historiques ne garantissent pas une vente.'); dejaSalue = true;
+  let prix = '<p class="grey">Ajoute une annonce pour calculer un prix indicatif.</p>';
+  if (t.prixCourant) { let m = prixAchatMax({ vente: t.prixCourant }, config); m = Math.min(m, b.maxParArticle, Math.max(0,b.disponible)); prix = m > 0 ? '<p>Prix médian relevé (vente non confirmée) : <b>' + eur(t.prixCourant) + '</b>. Paie dans l\'idéal <b>' + eur(m) + '</b> au plus, frais inclus.</p>' : '<p>Prix médian relevé (vente non confirmée) : <b>' + eur(t.prixCourant) + '</b>. Aucun budget d’achat conseillé actuellement.</p>'; }
+  const q = encodeURIComponent(t.recherche || t.nom);
+  let h = '<div class="card">' + bande(coulScore(t.score)) + '<div class="row">' + signe(coulScore(t.score)) + '<p class="big">' + esc(t.nom) + '</p></div><p>' + esc(t.raison) + '.</p>' + prix
+    + (t.score >= 50 ? '<a class="go" href="#carte">Où l\'acheter près de moi</a><button type="button" class="btn" data-annonce="' + devant + '">J\'ai trouvé une annonce</button><p class="grey">En ligne : <a class="ext" target="_blank" rel="noopener" href="https://www.leboncoin.fr/recherche?locations=Paris&sort=time&text=' + q + '">Leboncoin</a> · <a class="ext" target="_blank" rel="noopener" href="https://www.vinted.fr/catalog?order=newest_first&search_text=' + q + '">Vinted</a></p>' : '<p class="grey">Piste moins bien classée selon les données disponibles.</p>')
+    + (ouvert ? '' : '<p class="grey">Tu peux regarder. Pour acheter, finis d\'abord <a class="ext" href="#plan">tes étapes</a>.</p>')
+    + '<details><summary><span>Pourquoi ?</span><span class="grey">Score ' + t.score + ' sur 100</span></summary><p class="why">Score de l\'agent : ' + t.scoreAgent + '. ' + (t.confirme ? 'Tes relevés le changent de ' + (t.ajustement > 0 ? '+' : '') + t.ajustement + '.' : 'Pas encore confirmé par tes relevés.') + '</p><p class="why">Confiance : ' + esc(t.confiance) + '. Source : ' + sourceVeille(t) + '</p></details></div>';
+  const aExp = etat.articles.filter((a) => a.statut === 'vendu').length, aPub = etat.articles.filter((a) => ['acheté', 'récupéré', 'photographié'].includes(a.statut)).length, sem = releves.filter((r) => (Date.parse(auj()) - Date.parse(r.date)) / 864e5 < 7).length;
+  h += '<div class="card"><p class="grey"><span class="vie" aria-hidden="true"><i></i><i></i><i></i></span>Dernière veille enregistrée</p><p>Dernière analyse : <b>' + TENDANCES[0].date.split('-').reverse().join('/') + '</b>. ' + TENDANCES.length + ' familles classées.</p><p class="grey">' + sem + ' relevé' + (sem > 1 ? 's' : '') + ' de ta part cette semaine. ' + (faitAujourdhui(releves, auj()) ? 'Celui du jour est fait.' : '<a class="ext" href="#releve">Faire celui du jour</a>') + '</p></div>';
+  h += '<div class="pills"><a href="#plan"><b>' + av.faites + '/' + av.total + '</b>Étapes</a><a href="#journal"><b>' + aExp + '</b>À expédier</a><a href="#journal"><b>' + aPub + '</b>À publier</a><a href="#journal"><b>' + (ouvert ? Math.max(0, Math.floor(b.disponible)) + ' €' : '—') + '</b>À dépenser</a></div>';
+  o.innerHTML = h; }
+document.getElementById('prev').addEventListener('click', () => allerA((devant - 1 + portant.length) % portant.length));
+document.getElementById('next').addEventListener('click', () => allerA((devant + 1) % portant.length));
+(() => { const sc = document.getElementById('scene'), ring = document.getElementById('ring'); let x0 = null, a0 = 0, bouge = false;
+  sc.addEventListener('pointerdown', (e) => { x0 = e.clientX; a0 = angleP; bouge = false; ring.classList.add('drag'); try { sc.setPointerCapture(e.pointerId); } catch (er) {} });
+  sc.addEventListener('pointermove', (e) => { if (x0 === null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 6) bouge = true; angleP = a0 + dx * 0.45; poserPortant(); });
+  const lacher = (e) => { if (x0 === null) return; x0 = null; ring.classList.remove('drag'); const n = portant.length; if (!n) return;
+    if (!bouge) { const p = document.elementFromPoint(e.clientX, e.clientY), el = p && p.closest('.piece'); if (el) { allerA(+el.dataset.i); return; } }
+    allerA(((Math.round(-angleP / (360 / n)) % n) + n) % n); };
+  sc.addEventListener('pointerup', lacher); sc.addEventListener('pointercancel', lacher); })();
+document.getElementById('a-out').addEventListener('click', (ev) => { const d = (ev.target.closest('button') || {}).dataset; if (!d || !('annonce' in d)) return; const t = portant[+d.annonce]; ann = { ...ANN0, nom: t ? t.nom : '', revente: t && t.prixCourant ? String(t.prixCourant) : '' }; annRes = null; annErr = ''; location.hash = '#annonce'; if (typeof window.dispatchEvent !== 'function') vue(); });
+// ---------- Une annonce : combien offrir, quoi écrire ----------
+const ANN0 = { nom: '', plateforme: 'vinted', anciennete: 'jours', prix: '', port: '', revente: '', lien: '' };
+let ann = { ...ANN0 }, annRes = null, annErr = '', annCopie = false;
+const PLATS = [['vinted', 'Vinted'], ['leboncoin', 'Leboncoin'], ['autre', 'Autre']], ANCS = [['aujourdhui', 'Aujourd\'hui'], ['jours', 'Quelques jours'], ['mois', 'Longtemps']];
+function lireAnn() { for (const k of ['nom', 'prix', 'port', 'revente', 'lien']) { const e = document.getElementById('an-' + k); if (e && typeof e.value === 'string') ann[k] = e.value; } }
+function renderAnnonce() { const o = document.getElementById('n-out');
+  const champ = (k, lab, type, aide) => '<label for="an-' + k + '">' + lab + '<input id="an-' + k + '" type="' + type + '"' + (type === 'number' ? ' inputmode="decimal" min="0" step="0.5"' : '') + ' value="' + esc(ann[k]) + '">' + (aide ? '<span class="grey">' + aide + '</span>' : '') + '</label>';
+  const choix = (k, liste) => '<div class="grid" style="grid-template-columns:repeat(3,1fr)">' + liste.map(([v, l]) => '<button type="button" class="btn' + (ann[k] === v ? ' sel' : '') + '" aria-pressed="' + (ann[k] === v) + '" data-' + k + '="' + v + '">' + l + '</button>').join('') + '</div>';
+  let h = '<div class="card">' + champ('nom', 'C\'est quoi ?', 'text') + '<p class="grey">Sur quel site ?</p>' + choix('plateforme', PLATS) + champ('prix', 'Prix affiché (€)', 'number') + champ('port', 'Port et autres frais (€)', 'number', 'Écris 0 si aucun. Les frais Vinted estimés sont ajoutés séparément.')
+    + '<p class="grey">L\'annonce est en ligne depuis…</p>' + choix('anciennete', ANCS) + champ('revente', 'Hypothèse de revente (€)', 'number', 'Je le remplis seul quand tu as fait des relevés.') + champ('lien', 'Lien de l\'annonce (facultatif)', 'url')
+    + (annErr ? '<p class="err">' + esc(annErr) + '</p>' : '') + '<button type="button" class="btn go" data-analyse="1">Dis-moi quoi faire</button></div>';
+  if (annRes) { const r = annRes, col = r.pepite ? 'pepite' : { acheter: 'ok', negocier: 'moyen', passer: 'non' }[r.verdict], mot = r.pepite ? 'PÉPITE' : { acheter: 'ACHÈTE', negocier: 'NÉGOCIE', passer: 'PASSE' }[r.verdict], l = lienSur(ann.lien);
+    h += '<div class="card" id="resultat">' + bande(col) + '<div class="row">' + signe(col) + '<p class="big">' + mot + '</p></div>' + r.raisons.map((x) => '<p>' + esc(x) + '</p>').join('');
+    if (r.offre !== null) { const msg = messageOffre({ nom: ann.nom, offre: r.offre, anciennete: ann.anciennete, verdict: r.verdict });
+      h += '<div class="row" style="justify-content:space-between"><span>Propose</span><b class="big">' + eur(r.offre) + '</b></div><div class="row" style="justify-content:space-between"><span>Ne dépasse pas</span><b>' + eur(r.prixMax) + '</b></div><div class="row" style="justify-content:space-between"><span>Il te coûtera en tout</span><b>' + eur(r.coutOffre) + '</b></div><div class="row" style="justify-content:space-between"><span>Gain estimé si vendu</span><b>' + eur(r.gainOffre) + '</b></div>'
+        + '<p class="grey">Négociateur · modèle de message à relire</p><button class="btn" id="negocierIA">Reformuler avec l’IA locale si disponible</button><p role="status" id="aideIA"></p><p class="msg" id="an-msg">' + esc(msg) + '</p><button type="button" class="btn go" data-copier="1">' + (annCopie ? 'Copié !' : 'Copier le message') + '</button>' + (l ? '<a class="sec" target="_blank" rel="noopener" href="' + esc(l) + '">Ouvrir l\'annonce</a>' : '') + '<p class="grey">Colle le message dans le site, puis envoie.</p>'; }
+    if(r.offre!==null&&achatsAutorises(faites))h+='<button class="btn" data-acheter="1">Achat effectué · saisir le total réel</button>';
+    h += '</div>'; }
+  o.innerHTML = h; }
+document.getElementById('n-out').addEventListener('click', (ev) => { const d = (ev.target.closest('button') || {}).dataset; if (!d) return; lireAnn();
+  if(d.copier&&!annRes)return;
+  if(d.acheter){
+    if(!annRes?.offre||!achatsAutorises(faites))return;
+    formulaire='achat'; pre={'f-nom':ann.nom,'f-ou':lienSur(ann.lien)||ann.plateforme,'f-est':ann.revente};
+    erreur='';renderJournal();location.hash='#journal';return;
+  }
+  if (d.plateforme) { ann.plateforme = d.plateforme; annRes = null; }
+  else if (d.anciennete) { ann.anciennete = d.anciennete; annRes = null; }
+  else if (d.analyse) { annCopie = false; try { const b = bilan(etat, config, auj()); if (!ann.nom.trim()) throw new Error('Dis-moi ce que c\'est.');
+      annRes = analyserAnnonce({ prix: parseFloat(ann.prix), port: parseFloat(ann.port), plateforme: ann.plateforme === 'vinted' ? 'vinted' : 'autre', anciennete: ann.anciennete, revente: parseFloat(ann.revente), maxParArticle: etat.apports.length ? b.maxParArticle : null, disponible: etat.apports.length ? b.disponible : 0 }, config, gainArticle); annErr = ''; } catch (e) { annRes = null; annErr = e.message; } }
+  else if (d.copier) { const m = document.getElementById('an-msg'); try { navigator.clipboard.writeText(m ? m.textContent : '').then(() => { annCopie = true; renderAnnonce(); }).catch(() => {}); } catch (e) {} return; }
+  else return;
+  renderAnnonce(); });
+// Partage Android : une annonce partagée vers l'application arrive ici, déjà remplie.
+(() => { try { const p = new URLSearchParams(location.search), brut = [p.get('lien'), p.get('texte'), p.get('titre')].filter(Boolean).join(' '); if (!brut) return;
+  const m = brut.match(/https:\/\/[^\s"'<>]+/); ann = { ...ANN0, lien: m ? m[0] : '', nom: (p.get('titre') || '').slice(0, 80), plateforme: /leboncoin/i.test(brut) ? 'leboncoin' : /vinted/i.test(brut) ? 'vinted' : 'autre' }; location.hash = '#annonce'; } catch (e) {} })();
+// ---------- Carte : où acheter en vrai ----------
+__CARTE__
+const CKEY = 'dionysiades-lieux', VKEY = 'dionysiades-visites';
+let lieux = [], lieuxDate = '', carteEtat = 'vide', filtre = 'tout', choisi = null, visites = [], moi = null, carteMsg = '', carteL = null, coucheL = null;
+try { const v = JSON.parse(localStorage.getItem(VKEY) || 'null'); if (Array.isArray(v)) visites = v; } catch (e) {}
+const jourFr = (d) => d.split('-').reverse().join('/');
+const OSM_URLS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+async function lireOSM() { for (const u of OSM_URLS) { try { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000); const r = await fetch(u, { method: 'POST', body: 'data=' + encodeURIComponent(REQUETE_OSM), signal: ctl.signal }).finally(()=>clearTimeout(t)); if (!r.ok) continue; const l = lieuxDepuisOSM((await r.json()).elements); if (l.length) return l; } catch (e) {} } throw new Error('x'); }
+// Boutiques : la copie gardée dans la base d'abord (rapide, fiable). OpenStreetMap en direct seulement s'il n'y a pas de copie, ou pour la rafraîchir (Admin, tous les 30 jours).
+async function boutiques() { let copie = null;
+  if (CLOUD && sb) { try { const r = await sb.from('lieux_cache').select('*').eq('id', 1).maybeSingle(); if (!r.error && r.data && Array.isArray(r.data.donnees) && r.data.donnees.length) { copie = { l: r.data.donnees, date: r.data.date }; if (role !== 'admin' || (Date.parse(auj()) - Date.parse(copie.date)) / 864e5 < 30) return copie; } } catch (e) {} }
+  let l; try { l = await lireOSM(); } catch (e) { if (copie) return copie; throw e; }
+  if (CLOUD && sb && role === 'admin') { try { await sb.from('lieux_cache').upsert({ id: 1, date: auj(), donnees: l }); } catch (e) {} }
+  return { l, date: auj() }; }
+async function chargerLieux() { if (carteEtat === 'charge' || carteEtat === 'ok') return; carteEtat = 'charge'; let vieux = null;
+  try { const c = JSON.parse(localStorage.getItem(CKEY) || 'null'); if (c && Array.isArray(c.lieux) && c.lieux.length) { vieux = c; if (c.date === auj() && c.complet) { lieux = c.lieux; lieuxDate = c.dateBoutiques || c.date; carteEtat = 'ok'; return; } } } catch (e) {}
+  const w = '(search(title,"vide-grenier") or search(title,"brocante") or search(title,"braderie") or search(title,"vide-dressing")) and date_end>=date\'' + auj() + '\'';
+  const [a, b] = await Promise.allSettled([boutiques(), fetch('https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100&where=' + encodeURIComponent(w)).then((r) => { if (!r.ok) throw new Error('x'); return r.json(); }).then((j) => evenementsDepuisParis(j.results, auj()))]);
+  const okA = a.status === 'fulfilled', okB = b.status === 'fulfilled', ev = okB ? b.value : [], bo = okA ? a.value.l : vieux ? vieux.lieux.filter((x) => x.genre !== 'evenement') : [];
+  if (!bo.length && !ev.length) { carteEtat = 'ko'; carteMsg = 'La carte ne répond pas. Réessaie dans un moment.'; return; }
+  lieux = [...ev, ...bo]; lieuxDate = okA ? a.value.date : vieux ? (vieux.dateBoutiques || vieux.date) : auj(); carteEtat = 'ok';
+  carteMsg = !okA ? (bo.length ? 'Les boutiques ne répondent pas : liste du ' + jourFr(lieuxDate) + '.' : 'Les boutiques ne répondent pas pour l\'instant. Voici les événements.') : okB ? '' : 'Les vide-greniers ne répondent pas pour l\'instant.';
+  try { localStorage.setItem(CKEY, JSON.stringify({ date: auj(), dateBoutiques: lieuxDate, complet: okA && okB, lieux })); } catch (e) {} }
+function chargerLeaflet() { if (globalThis.L) return Promise.resolve(); if (typeof document.createElement !== 'function') return Promise.reject(new Error('x')); if (chargerLeaflet.p) return chargerLeaflet.p;
+  return chargerLeaflet.p = new Promise((ok, ko) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(l);
+    const sc = document.createElement('script'); sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; sc.onload = () => ok(); sc.onerror = () => { chargerLeaflet.p = null; ko(new Error('x')); }; document.head.appendChild(sc); }); }
+const dejaVu = (id) => visites.filter((v) => v.lieu_id === id);
+function poserMarqueurs() { if (!globalThis.L) return; const L = globalThis.L;
+  if (!carteL) { carteL = L.map('k-map', { zoomControl: true, attributionControl: true }).setView([48.8566, 2.3522], 12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(carteL); coucheL = L.layerGroup().addTo(carteL); }
+  coucheL.clearLayers();
+  for (const l of filtrerLieux(lieux, filtre)) L.marker([l.lat, l.lon], { title: l.nom, icon: L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11], html: '<div class="mk' + (l.genre === 'evenement' ? ' evt' : '') + (dejaVu(l.id).length ? ' vu' : '') + (l.id === choisi ? ' sel' : '') + '"></div>' }) }).on('click', () => { choisi = l.id; renderCarte(); }).addTo(coucheL);
+  if (moi) L.circleMarker([moi.lat, moi.lon], { radius: 8, color: '#14181d', weight: 3, fillColor: '#fff', fillOpacity: 1 }).addTo(coucheL);
+  setTimeout(() => carteL.invalidateSize(), 60); }
+function renderCarte() { const top = document.getElementById('k-top'), o = document.getElementById('k-out'), b = bilan(etat, config, auj()), vus = filtrerLieux(lieux, filtre);
+  if (carteEtat === 'vide') { chargerLieux().then(() => chargerLeaflet().catch(() => { carteMsg = carteMsg || 'La carte ne s\'affiche pas, mais la liste marche.'; })).finally(() => { if (location.hash === '#carte') renderCarte(); }); }
+  let h = '';
+  if (etat.apports.length) { h += '<div class="card"><p class="grey">Pour une sortie, emporte</p>' + ['evenement', 'solidaire', 'bebe', 'friperie'].map((g) => '<div class="lg"><span>' + GENRES[g] + '</span><b>' + Math.round(budgetVisite(b.disponible, b.maxParArticle, config, g).emporter) + ' €</b></div>').join('')
+      + '<p>Dans l\'idéal, pas plus de <b>' + eur(b.maxParArticle) + '</b> par article.</p><details><summary><span>Pourquoi ?</span><span class="grey">Voir</span></summary><p class="why">C\'est une part de ce que tu peux dépenser (' + eur(Math.max(0, b.disponible)) + ') : ' + ['evenement', 'solidaire', 'bebe', 'friperie'].map((g) => config.carte['budget_' + g + '_pct'].valeur + ' % ' + GENRES[g].toLowerCase()).join(', ') + '.</p><p class="why"><span class="tag">À vérifier</span> Ces parts sont un choix de prudence. Cyrille peut les changer.</p><p class="why">Une pépite (revente au moins 4 fois le prix) peut dépasser l\'idéal.</p></details>'
+      + (achatsAutorises(faites) ? '' : '<p class="grey">Tu peux repérer. Pour acheter, finis d\'abord <a class="ext" href="#plan">tes étapes</a>.</p>') + '</div>'; }
+  else h += '<div class="card"><p>Dis-moi d\'abord combien tu as mis : je calcule ton budget de sortie.</p><a class="sec" href="#journal">Ouvrir le journal</a></div>';
+  const nb = (g) => filtrerLieux(lieux, g).length;
+  h += '<div class="chips">' + [['tout', 'Tout'], ['evenement', 'Vide-greniers'], ['solidaire', 'Solidaires'], ['bebe', 'Bébé'], ['friperie', 'Friperies']].map(([g, l]) => '<button type="button" class="btn' + (filtre === g ? ' sel' : '') + '" aria-pressed="' + (filtre === g) + '" data-filtre="' + g + '">' + l + (lieux.length ? ' ' + nb(g) : '') + '</button>').join('') + '</div>';
+  top.innerHTML = h; h = '';
+  if (carteEtat === 'charge' || carteEtat === 'vide') h += '<div class="card"><p><span class="vie" aria-hidden="true"><i></i><i></i><i></i></span>Je cherche les lieux…</p></div>';
+  if (carteMsg) h += '<p class="grey">' + esc(carteMsg) + '</p>';
+  if (carteEtat === 'ko') h += '<button type="button" class="btn" data-recharger="1">Réessayer</button>';
+  const l = lieux.find((x) => x.id === choisi);
+  const ligneLieu = (x) => '<button type="button" class="btn lieu" data-lieu="' + esc(x.id) + '"><b>' + esc(x.nom) + '</b><span>' + esc([x.quand, GENRES[x.genre], moi ? distanceKm(moi, x).toLocaleString('fr-FR') + ' km' : x.adresse].filter(Boolean).join(' · ')) + '</span></button>';
+  if (l) { const v = dejaVu(l.id), ach = etat.articles.filter((a) => a.achat.origine === l.nom), bv = budgetVisite(b.disponible, b.maxParArticle, config, l.genre);
+    h += '<div class="card"><div class="row">' + signe(v.length ? 'ok' : 'moyen') + '<p class="big">' + esc(l.nom) + '</p></div><p class="grey">' + esc([GENRES[l.genre], l.quand, l.adresse].filter(Boolean).join(' · ')) + '</p>'
+      + (etat.apports.length ? '<div class="lg"><span>Emporte</span><b class="big">' + bv.emporter + ' €</b></div>' : '')
+      + (v.length ? '<p>Déjà visité le ' + jourFr(v[v.length - 1].date) + '.' + (ach.length ? ' ' + ach.length + ' article' + (ach.length > 1 ? 's' : '') + ' acheté' + (ach.length > 1 ? 's' : '') + ' ici.' : '') + '</p>' : '')
+      + '<a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=' + l.lat + ',' + l.lon + '">Y aller en transports</a>'
+      + '<div class="grid"><button type="button" class="btn" data-visite="' + esc(l.id) + '">J\'y suis allée</button>' + (achatsAutorises(faites) && etat.apports.length ? '<button type="button" class="btn" data-achatici="' + esc(l.id) + '">J\'ai acheté ici</button>' : '<span></span>') + '</div>'
+      + (lienSur(l.url) ? '<a class="ext" target="_blank" rel="noopener" href="' + esc(l.url) + '">Voir la page de l\'événement</a>' : '') + '<p class="grey">Vérifie les horaires avant de partir.</p></div>'; }
+  if (lieux.length) { h += '<button type="button" class="btn" data-moi="1">' + (moi ? 'Les plus proches de moi' : 'Trouver près de moi') + '</button>';
+    const liste = moi ? vus.slice().sort((x, y) => distanceKm(moi, x) - distanceKm(moi, y)).slice(0, 8) : vus.filter((x) => x.genre === 'evenement').slice(0, 8);
+    if (liste.length) h += '<div class="card"><p class="grey">' + (moi ? 'Les plus proches' : 'Bientôt : vide-greniers et braderies') + '</p>' + liste.map(ligneLieu).join('') + '</div>';
+    else if (!moi && (filtre === 'tout' || filtre === 'evenement')) h += '<p class="grey">Pas de vide-grenier annoncé pour l\'instant.</p>';
+    const mv = [...new Set(visites.map((x) => x.lieu_id))].map((id) => lieux.find((x) => x.id === id)).filter(Boolean);
+    if (mv.length) h += '<div class="card"><p class="grey">Déjà visités</p>' + mv.slice(-8).reverse().map(ligneLieu).join('') + '</div>';
+    h += '<p class="grey">Boutiques : OpenStreetMap. Événements : « Que faire à Paris » (Ville de Paris). Boutiques lues le ' + jourFr(lieuxDate) + '. Rond : boutique. Losange : événement. Plein : déjà visité.</p>'; }
+  o.innerHTML = h; majLed(); poserMarqueurs(); if (l && carteL) carteL.panTo([l.lat, l.lon]); }
+function noterVisite(l) { const ligne = { lieu_id: l.id, lieu_nom: l.nom, genre: l.genre, date: auj() }; if (dejaVu(l.id).some((v) => v.date === ligne.date)) return;
+  if (!CLOUD) { visites.push(ligne); try { localStorage.setItem(VKEY, JSON.stringify(visites)); } catch (e) {} renderCarte(); return; }
+  document.body.classList.add('attente'); Promise.resolve(sb.from('visites').insert(ligne)).then(({ error }) => { if (error) throw new Error('x'); visites.push(ligne); carteMsg = ''; }).catch(() => { carteMsg = 'Visite pas enregistrée. Vérifie ta connexion.'; }).finally(() => { document.body.classList.remove('attente'); renderCarte(); }); }
+for (const z of ['k-top', 'k-out']) document.getElementById(z).addEventListener('click', (ev) => { const d = (ev.target.closest('button') || {}).dataset; if (!d) return; const l = lieux.find((x) => x.id === (d.lieu || d.visite || d.achatici));
+  if (d.filtre) { filtre = d.filtre; renderCarte(); }
+  else if (d.lieu && l) { choisi = l.id; renderCarte(); }
+  else if (d.visite && l) noterVisite(l);
+  else if (d.achatici && l) { noterVisite(l); pre = { 'f-ou': l.nom }; formulaire = 'achat'; erreur = ''; location.hash = '#journal'; renderJournal(); if (typeof window.dispatchEvent !== 'function') vue(); }
+  else if (d.recharger) { carteEtat = 'vide'; carteMsg = ''; renderCarte(); }
+  else if (d.moi) { try { navigator.geolocation.getCurrentPosition((p) => { moi = { lat: p.coords.latitude, lon: p.coords.longitude }; carteMsg = ''; renderCarte(); if (carteL) carteL.setView([moi.lat, moi.lon], 14); }, () => { carteMsg = 'Je n\'ai pas le droit de voir où tu es. Autorise la position, ou choisis sur la carte.'; renderCarte(); }, { timeout: 10000 }); } catch (e) { carteMsg = 'La position ne marche pas sur ce téléphone.'; renderCarte(); } } });
+function majLed() { const h = location.hash.slice(1), b = bilan(etat, config, auj()), caisse = etat.apports.length ? 'CAISSE ' + Math.max(0, Math.floor(b.disponible)) + ' €' : null, n = etat.articles.length;
+  if (CLOUD && !pret) return led(['BONJOUR']);
+  if (h === 'carte') return led([lieux.length ? lieux.length + ' LIEUX' : 'JE CHERCHE', caisse || 'OU ACHETER']);
+  if (h === 'journal') return led([caisse || 'JOURNAL', n + ' ARTICLE' + (n > 1 ? 'S' : '')]);
+  return led(['BONJOUR', TENDANCES.length + ' TENDANCES', 'MAJ ' + TENDANCES[0].date.slice(8, 10) + '/' + TENDANCES[0].date.slice(5, 7)].concat(caisse ? [caisse] : [])); }
+function vue() { majLed(); const N = ['aujourdhui', 'carte', 'journal', 'argent', 'releve', 'chercher', 'plan', 'annonce'];
+  document.getElementById('quitter').hidden=!CLOUD||!session;
+  const bloque = CLOUD && !pret; document.getElementById('v-connexion').hidden = !bloque; document.getElementById('nav').hidden = bloque;
+  if (bloque) { for (const n of N) document.getElementById('v-' + n).hidden = true; renderConnexion(); return; }
+  const h = !(location.hash==='#argent'&&role!=='admin') && N.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'aujourdhui';
+  for (const n of N) { document.getElementById('v-' + n).hidden = n !== h; const nav = document.getElementById('n-' + n); if (nav) nav.className = n === h ? 'on' : ''; }
+  if (h === 'aujourdhui') renderAccueil(); if (h === 'plan') renderPlan(); if (h === 'annonce') renderAnnonce(); if (h === 'releve') renderReleve(); if (h === 'chercher') renderChercher(); if (h === 'carte') renderCarte(); }
+// ---------- Base de données (Supabase) : seulement quand l'application est à sa vraie adresse ----------
+__SYNC__
+const SB = __PUBLIC_SB__;
+const CLOUD = typeof globalThis.__SB_TEST !== 'undefined' || !!SB.url;
+let sb = null, pret = !CLOUD, role = 'admin', session = null, cloudMsg = '', lienEnvoye = false, saisies = [], aSupprimer = null;
+const toutRendre = () => { renderJournal(); vue(); };
+async function charger() {
+  const compte=session.user.id;
+  annRes=null;
+  const version=await sb.rpc('nacre_version');
+  if(version.error||version.data!==7)throw Error('Base indisponible ou migrations 006 et 007 manquantes. Aucune saisie autorisée.');
+  const T = ['apports', 'depenses', 'articles', 'plan_etapes', 'releves', 'tendances', 'reglages'];
+  const [m, ...r] = await Promise.all([sb.from('membres').select('role').eq('user_id', session.user.id).maybeSingle(), ...T.map(lireTable)]);
+  const ko = [m, ...r].find((x) => x.error); if (ko) throw new Error(ko.error.code === '42501' ? 'Accès refusé par la base. Préviens Cyrille.' : 'Pas de connexion. Réessaie.');
+  if(session?.user.id!==compte) throw Error('Compte changé.');
+  if (!m.data) { pret = false; role = null; cloudMsg = 'Ton compte n\'est pas encore invité. Demande à Cyrille.'; return; }
+  const [ap, de, ar, pl, re, te, rg] = r.map((x) => x.data);
+  role = m.data.role; etat = etatDepuisLignes({ apports: ap, depenses: de, articles: ar });
+  const f = pl.map((x) => x.etape_id); faites = ETAPES.map((e) => e.id).filter((id) => f.includes(id));
+  releves = re.map((x) => ({ date: x.date, nom: x.nom, offre: x.offre, interet: x.interet, prix: Number(x.prix) }));
+  const lib = { transport: 'Trajet', materiel: 'Matériel', autre: 'Dépense' };
+  saisies = [...ap.map((x) => ({ table: 'apports', id: x.id, quoi: 'Argent mis', montant: Number(x.montant), cree_le: x.cree_le, cree_par: x.cree_par })),
+    ...de.map((x) => ({ table: 'depenses', id: x.id, quoi: lib[x.type] || 'Dépense', montant: Number(x.montant), cree_le: x.cree_le, cree_par: x.cree_par })),
+    ...ar.map((x) => ({ table: 'articles', id: x.id, quoi: 'Achat : ' + x.nom, montant: Number(x.achat_prix), cree_le: x.cree_le, cree_par: x.cree_par, statut: x.statut }))].sort((a, b) => (a.cree_le < b.cree_le ? 1 : -1));
+  aSupprimer = null;
+  try { const vi = await lireTable('visites'); if (!vi.error && Array.isArray(vi.data)) visites = vi.data.map((x) => ({ lieu_id: x.lieu_id, lieu_nom: x.lieu_nom, genre: x.genre, date: x.date })); } catch (e) {}
+  const t = tendancesRecentes(te); if (t.length) TENDANCES = t;
+  if(session?.user.id!==compte)throw Error('Compte changé.');
+  const ex = config.exemple; config = configAvecReglages(CONFIG_BASE, rg); config.exemple = ex;
+  pret = true; cloudMsg = ''; document.body.classList.toggle('op', role !== 'admin'); document.getElementById('n-argent').hidden = role !== 'admin';
+}
+async function ecrire(ops) {
+  if(!pret||!session||navigator.onLine===false) throw Error('Connexion requise. Aucune saisie envoyée.');
+ for (const o of ops) {
+  if (o.type === 'delete') { const k = o.cle || 'id'; const { data, error } = await sb.from(o.table).delete().eq(k, o.id).select(k); if (error) throw new Error('Pas supprimé. Vérifie ta connexion et réessaie.'); if (!data || !data.length) throw new Error('Trop tard pour corriger. Demande à Cyrille.'); continue; }
+  let q = o.type === 'insert' ? sb.from(o.table).insert(o.ligne) : sb.from(o.table).update(o.ligne).eq('id', o.id);
+  if(o.revision!=null) q=q.eq('revision',o.revision);
+  const { error,data } = await (o.type==='update'?q.select('id'):q);
+  if(!error && o.type==='update' && data?.length!==1) throw Error('Article modifié ailleurs. Recharge avant de corriger.'); if(error && !error.code) throw Error('Enregistrement incertain. Recharge le journal et vérifie avant toute nouvelle saisie.');
+  if(error?.message?.includes('Budget insuffisant'))throw Error('Budget insuffisant. Actualise le journal.');
+  if (error) throw new Error(error.code === '42501' ? 'Refusé par la base. Préviens Cyrille.' : 'Pas enregistré. Vérifie ta connexion et réessaie.'); } }
+// Saisie que la personne connectée peut encore corriger elle-même : la sienne, de moins de 10 minutes.
+function corrigeable() { if (!CLOUD || !session) return null; const lim = Date.now() - 10 * 60 * 1000;
+  return saisies.find((s) => s.cree_par === session.user.id && Date.parse(s.cree_le) > lim && (s.table !== 'articles' || s.statut === 'acheté')) || null; }
+const cleS = (s) => s.table + ':' + s.id;
+function blocCorrection() { if (!CLOUD) return ''; let h = ''; const c = corrigeable();
+  if (aSupprimer) { const s = saisies.find((x) => cleS(x) === aSupprimer); if (s) return '<div class="card alert"><p class="big">Supprimer ?</p><p>' + esc(s.quoi) + ' : <b>' + eur(s.montant) + '</b></p><p class="grey">C\'est définitif.</p><button type="button" class="btn" data-ouisuppr="1">Oui, supprimer</button><button type="button" class="btn go" data-suppr="">Non, garder</button></div>'; }
+  if (c) h += '<div class="card"><p class="grey">Ta dernière saisie</p><p>' + esc(c.quoi) + ' : <b>' + eur(c.montant) + '</b></p><button type="button" class="btn" data-suppr="' + cleS(c) + '">Je me suis trompé</button></div>';
+  return h; }
+function blocSaisiesAdmin() { if (!CLOUD || role !== 'admin' || !saisies.length) return ''; return '<p class="grey">Dernières saisies</p>' + saisies.slice(0, 8).map((s) => '<div class="row" style="justify-content:space-between"><span>' + esc(s.quoi) + ' · ' + eur(s.montant) + '</span><button type="button" class="btn" style="min-height:44px" data-suppr="' + cleS(s) + '">Supprimer</button></div>').join(''); }
+let envoiActif=false;
+async function envoyer(ops,ok,ko){
+  if(envoiActif)return;
+  envoiActif=true;
+  const compte=session?.user.id;
+  document.body.classList.add('attente');
+  try{
+    await ecrire(ops);
+    if(session?.user.id!==compte)return;
+    ok();
+    try{await charger();}
+    catch{
+      if(session?.user.id===compte){
+        pret=false;
+        cloudMsg='Saisie enregistrée. Recharge pour retrouver le journal à jour.';
+      }
+    }
+  }catch(e){
+    if(session?.user.id===compte){
+      ko(e.message);
+      if(e.message.startsWith('Enregistrement incertain')){pret=false;cloudMsg=e.message;}
+    }
+  }finally{
+    envoiActif=false;document.body.classList.remove('attente');
+    if(pret)renderReleve();
+    toutRendre();
+  }
+}
+function renderConnexion() { const o = document.getElementById('x-out');
+  if(session){
+    o.innerHTML='<div class="card"><p role="status">'+esc(cloudMsg||'Ouverture du journal…')+'</p><button class="btn" data-retry="1">Recharger</button><button class="btn" data-logout="1">Changer de compte</button></div>';
+    return;
+  }
+  o.innerHTML = lienEnvoye ? '<div class="card"><p class="big">Regarde tes mails.</p><p>Clique sur le lien dans le mail.</p></div>'
+    : '<div class="card"><p class="big">Bonjour.</p><p>Appuie sur le bouton.</p>' + (cloudMsg ? '<p class="err">' + esc(cloudMsg) + '</p>' : '') + '<button type="button" class="btn go" data-google="1">Continuer avec Google</button><p class="grey">Choisis ton compte Google. Pas de mot de passe à retenir.</p></div>'
+      + '<details class="card"><summary><span>Autre moyen</span><span class="grey">Lien par mail</span></summary><label for="c-mail">Ton adresse mail<input id="c-mail" type="email" autocomplete="email"></label><button type="button" class="btn" data-lien="1">Recevoir mon lien</button><p class="grey">Tu reçois un mail avec un lien. Deux mails par heure au maximum.</p></details>'; }
+document.getElementById('x-out').addEventListener('click', (ev) => { const d = (ev.target.closest('button') || {}).dataset; if (!d || !sb) return;
+  if(d.retry){location.reload();return;}
+  if(d.logout){document.getElementById('quitter').click();return;}
+  if (d.google) { sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }).then(({ error }) => { if (error) { cloudMsg = 'Connexion Google impossible. Réessaie.'; renderConnexion(); } }); return; }
+  if (!d.lien) return;
+  const email = txt('c-mail').trim(); if (!/^\S+@\S+\.\S+$/.test(email)) { cloudMsg = 'Écris ton adresse mail.'; renderConnexion(); return; }
+  sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } }).then(({ error }) => { if (error) cloudMsg = error.status === 429 ? 'Trop de demandes. Attends quelques minutes.' : /not allowed/i.test(error.message || '') ? 'Cette adresse n\'est pas autorisée.' : 'Pas de connexion. Réessaie.'; else { lienEnvoye = true; cloudMsg = ''; } renderConnexion(); }); });
+async function demarrerCloud() {
+  try { sb = globalThis.__SB_TEST || (await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3/+esm')).createClient(SB.url, SB.cle);
+    sb.auth.onAuthStateChange((_e, s) => { if(session?.user.id!==s?.user.id){pret=false;role=null;lienEnvoye=false;cloudMsg='';}
+    session=s;
+    if(!pret)vue();
+    setTimeout(() => { if(session!==s)return; if (!s) { for(const id of ['n-out','r-out','k-out','p-out','a-out','c-out','alertes','k-top'])document.getElementById(id).innerHTML='';
+  trouvailles=[]; rel=null; choisi=null; annErr=''; erreur=''; etat=etatVide(); annRes=null; ann={...ANN0}; faites=[]; releves=[]; visites=[]; saisies=[]; formulaire=null; pre={}; role=null; document.getElementById('atelier').innerHTML=''; pret = false; toutRendre(); return; } charger().catch((e) => { pret = false; cloudMsg = e.message; }).finally(toutRendre); }, 0); });
+  } catch (e) { cloudMsg = 'Pas de connexion. Recharge la page.'; toutRendre(); }
+}
+__ATELIER__
+if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});
+// Pas de défilement automatique : le bandeau reste lisible.
+window.addEventListener('hashchange',()=>{vue();window.scrollTo?.(0,0);if(cibleGuide){const d=document.getElementById(cibleGuide).closest('details');d.open=true;d.scrollIntoView({block:'center'});cibleGuide=null;}}); renderJournal(); vue(); if (CLOUD) demarrerCloud();
+</script>
+</body>
+</html>

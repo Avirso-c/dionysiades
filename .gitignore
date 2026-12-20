@@ -1,0 +1,9 @@
+source/node_modules/
+source/pwa/
+source/site/
+source/test-integration/pwa_test.mjs
+source/audits/__pycache__/
+source/audits/*.txt
+source/audits/*.png
+source/audits/*.sha256
+.env*

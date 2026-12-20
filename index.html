@@ -170,7 +170,7 @@ textarea,select{width:100%;padding:12px;border-radius:16px;background:#fffdf9;bo
 <section id="v-aujourdhui"><h1 class="home-title">Aujourd’hui</h1><p class="coach" id="coach" aria-live="polite"></p>
 <div class="quick" aria-label="Raccourcis"><a href="#annonce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="6" width="16" height="14" rx="3"/><circle cx="12" cy="13" r="3"/></svg>Vérifier</a><a href="#journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M15 12h6v5h-6z"/></svg>Mon argent</a><a href="#chercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>Explorer</a></div><div class="scene" id="scene" role="group" aria-label="Portant tournant : les articles à chercher"><div class="rail"></div><div class="ring" id="ring"></div><div class="floor"></div></div>
 <div class="navb"><button type="button" id="prev" aria-label="Article précédent">‹</button><p id="pos" class="grey"></p><button type="button" id="next" aria-label="Article suivant">›</button></div>
-<div id="alertes" role="status"></div><div id="a-out"></div><div id="atelier"></div><details class="card"><summary>Guide pas à pas</summary><div id="guide"></div></details><button class="btn" id="notifier" hidden>Activer les rappels sur cet appareil</button><p id="avis" role="status"></p></section>
+<div id="alertes" role="status"></div><div id="a-out"></div><div id="atelier"></div><details class="card"><summary>Guide pas à pas</summary><div id="guide"></div></details><button class="btn" id="notifier" hidden>Rappels à l’ouverture de l’accueil</button><p id="avis" role="status"></p></section>
 <section id="v-plan" hidden><h1>Mes étapes</h1><div id="p-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
 <section id="v-annonce" hidden><h1>Une annonce</h1><details class="card"><summary>Scanner une étiquette</summary><input id="scan" type="file" accept="image/*" capture="environment"><p id="lecture" role="status">Analyse locale de la lumière et du code-barres selon ton appareil. Vérifie la marque et les défauts.</p><button class="btn" id="vision">Décrire avec l’IA locale si disponible</button></details><div id="n-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
 <section id="v-releve" hidden><h1>Relevé du jour</h1><div id="r-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
@@ -1182,6 +1182,8 @@ const toutRendre = () => { renderJournal(); vue(); };
 async function charger() {
   const compte=session.user.id;
   annRes=null;
+  const version=await sb.rpc('nacre_version');
+  if(version.error||version.data!==7)throw Error('Base indisponible ou migrations 006 et 007 manquantes. Aucune saisie autorisée.');
   const T = ['apports', 'depenses', 'articles', 'plan_etapes', 'releves', 'tendances', 'reglages'];
   const [m, ...r] = await Promise.all([sb.from('membres').select('role').eq('user_id', session.user.id).maybeSingle(), ...T.map(lireTable)]);
   const ko = [m, ...r].find((x) => x.error); if (ko) throw new Error(ko.error.code === '42501' ? 'Accès refusé par la base. Préviens Cyrille.' : 'Pas de connexion. Réessaie.');
@@ -1196,18 +1198,22 @@ async function charger() {
     ...de.map((x) => ({ table: 'depenses', id: x.id, quoi: lib[x.type] || 'Dépense', montant: Number(x.montant), cree_le: x.cree_le, cree_par: x.cree_par })),
     ...ar.map((x) => ({ table: 'articles', id: x.id, quoi: 'Achat : ' + x.nom, montant: Number(x.achat_prix), cree_le: x.cree_le, cree_par: x.cree_par, statut: x.statut }))].sort((a, b) => (a.cree_le < b.cree_le ? 1 : -1));
   aSupprimer = null;
-  try { const vi = await sb.from('visites').select('*'); if (!vi.error && Array.isArray(vi.data)) visites = vi.data.map((x) => ({ lieu_id: x.lieu_id, lieu_nom: x.lieu_nom, genre: x.genre, date: x.date })); } catch (e) {}
+  try { const vi = await lireTable('visites'); if (!vi.error && Array.isArray(vi.data)) visites = vi.data.map((x) => ({ lieu_id: x.lieu_id, lieu_nom: x.lieu_nom, genre: x.genre, date: x.date })); } catch (e) {}
   const t = tendancesRecentes(te); if (t.length) TENDANCES = t;
   if(session?.user.id!==compte)throw Error('Compte changé.');
   const ex = config.exemple; config = configAvecReglages(CONFIG_BASE, rg); config.exemple = ex;
   pret = true; cloudMsg = ''; document.body.classList.toggle('op', role !== 'admin'); document.getElementById('n-argent').hidden = role !== 'admin';
 }
-async function ecrire(ops) { for (const o of ops) {
+async function ecrire(ops) {
+  if(!pret||!session||navigator.onLine===false) throw Error('Connexion requise. Aucune saisie envoyée.');
+ for (const o of ops) {
   if (o.type === 'delete') { const k = o.cle || 'id'; const { data, error } = await sb.from(o.table).delete().eq(k, o.id).select(k); if (error) throw new Error('Pas supprimé. Vérifie ta connexion et réessaie.'); if (!data || !data.length) throw new Error('Trop tard pour corriger. Demande à Cyrille.'); continue; }
   let q = o.type === 'insert' ? sb.from(o.table).insert(o.ligne) : sb.from(o.table).update(o.ligne).eq('id', o.id);
   if(o.revision!=null) q=q.eq('revision',o.revision);
   const { error,data } = await (o.type==='update'?q.select('id'):q);
-  if(!error && o.type==='update' && data?.length!==1) throw Error('Article modifié ailleurs. Recharge avant de corriger.'); if (error) throw new Error(error.code === '42501' ? 'Refusé par la base. Préviens Cyrille.' : 'Pas enregistré. Vérifie ta connexion et réessaie.'); } }
+  if(!error && o.type==='update' && data?.length!==1) throw Error('Article modifié ailleurs. Recharge avant de corriger.'); if(error && !error.code) throw Error('Enregistrement incertain. Recharge le journal et vérifie avant toute nouvelle saisie.');
+  if(error?.message?.includes('Budget insuffisant'))throw Error('Budget insuffisant. Actualise le journal.');
+  if (error) throw new Error(error.code === '42501' ? 'Refusé par la base. Préviens Cyrille.' : 'Pas enregistré. Vérifie ta connexion et réessaie.'); } }
 // Saisie que la personne connectée peut encore corriger elle-même : la sienne, de moins de 10 minutes.
 function corrigeable() { if (!CLOUD || !session) return null; const lim = Date.now() - 10 * 60 * 1000;
   return saisies.find((s) => s.cree_par === session.user.id && Date.parse(s.cree_le) > lim && (s.table !== 'articles' || s.statut === 'acheté')) || null; }
@@ -1217,20 +1223,55 @@ function blocCorrection() { if (!CLOUD) return ''; let h = ''; const c = corrige
   if (c) h += '<div class="card"><p class="grey">Ta dernière saisie</p><p>' + esc(c.quoi) + ' : <b>' + eur(c.montant) + '</b></p><button type="button" class="btn" data-suppr="' + cleS(c) + '">Je me suis trompé</button></div>';
   return h; }
 function blocSaisiesAdmin() { if (!CLOUD || role !== 'admin' || !saisies.length) return ''; return '<p class="grey">Dernières saisies</p>' + saisies.slice(0, 8).map((s) => '<div class="row" style="justify-content:space-between"><span>' + esc(s.quoi) + ' · ' + eur(s.montant) + '</span><button type="button" class="btn" style="min-height:44px" data-suppr="' + cleS(s) + '">Supprimer</button></div>').join(''); }
-function envoyer(ops, ok, ko) { document.body.classList.add('attente');
-  return ecrire(ops).then(charger).then(ok).catch((e) => ko(e.message)).finally(() => { document.body.classList.remove('attente'); renderJournal(); renderReleve(); vue(); }); }
+let envoiActif=false;
+async function envoyer(ops,ok,ko){
+  if(envoiActif)return;
+  envoiActif=true;
+  const compte=session?.user.id;
+  document.body.classList.add('attente');
+  try{
+    await ecrire(ops);
+    if(session?.user.id!==compte)return;
+    ok();
+    try{await charger();}
+    catch{
+      if(session?.user.id===compte){
+        pret=false;
+        cloudMsg='Saisie enregistrée. Recharge pour retrouver le journal à jour.';
+      }
+    }
+  }catch(e){
+    if(session?.user.id===compte){
+      ko(e.message);
+      if(e.message.startsWith('Enregistrement incertain')){pret=false;cloudMsg=e.message;}
+    }
+  }finally{
+    envoiActif=false;document.body.classList.remove('attente');
+    if(pret)renderReleve();
+    toutRendre();
+  }
+}
 function renderConnexion() { const o = document.getElementById('x-out');
+  if(session){
+    o.innerHTML='<div class="card"><p role="status">'+esc(cloudMsg||'Ouverture du journal…')+'</p><button class="btn" data-retry="1">Recharger</button><button class="btn" data-logout="1">Changer de compte</button></div>';
+    return;
+  }
   o.innerHTML = lienEnvoye ? '<div class="card"><p class="big">Regarde tes mails.</p><p>Clique sur le lien dans le mail.</p></div>'
     : '<div class="card"><p class="big">Bonjour.</p><p>Appuie sur le bouton.</p>' + (cloudMsg ? '<p class="err">' + esc(cloudMsg) + '</p>' : '') + '<button type="button" class="btn go" data-google="1">Continuer avec Google</button><p class="grey">Choisis ton compte Google. Pas de mot de passe à retenir.</p></div>'
       + '<details class="card"><summary><span>Autre moyen</span><span class="grey">Lien par mail</span></summary><label for="c-mail">Ton adresse mail<input id="c-mail" type="email" autocomplete="email"></label><button type="button" class="btn" data-lien="1">Recevoir mon lien</button><p class="grey">Tu reçois un mail avec un lien. Deux mails par heure au maximum.</p></details>'; }
 document.getElementById('x-out').addEventListener('click', (ev) => { const d = (ev.target.closest('button') || {}).dataset; if (!d || !sb) return;
+  if(d.retry){location.reload();return;}
+  if(d.logout){document.getElementById('quitter').click();return;}
   if (d.google) { sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }).then(({ error }) => { if (error) { cloudMsg = 'Connexion Google impossible. Réessaie.'; renderConnexion(); } }); return; }
   if (!d.lien) return;
   const email = txt('c-mail').trim(); if (!/^\S+@\S+\.\S+$/.test(email)) { cloudMsg = 'Écris ton adresse mail.'; renderConnexion(); return; }
   sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } }).then(({ error }) => { if (error) cloudMsg = error.status === 429 ? 'Trop de demandes. Attends quelques minutes.' : /not allowed/i.test(error.message || '') ? 'Cette adresse n\'est pas autorisée.' : 'Pas de connexion. Réessaie.'; else { lienEnvoye = true; cloudMsg = ''; } renderConnexion(); }); });
 async function demarrerCloud() {
-  try { sb = globalThis.__SB_TEST || (await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')).createClient(SB.url, SB.cle);
-    sb.auth.onAuthStateChange((_e, s) => { if(session?.user.id!==s?.user.id){pret=false;role=null;} session = s; setTimeout(() => { if (!s) { for(const id of ['n-out','r-out','k-out','p-out','a-out','c-out','alertes','k-top'])document.getElementById(id).innerHTML='';
+  try { sb = globalThis.__SB_TEST || (await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3/+esm')).createClient(SB.url, SB.cle);
+    sb.auth.onAuthStateChange((_e, s) => { if(session?.user.id!==s?.user.id){pret=false;role=null;lienEnvoye=false;cloudMsg='';}
+    session=s;
+    if(!pret)vue();
+    setTimeout(() => { if(session!==s)return; if (!s) { for(const id of ['n-out','r-out','k-out','p-out','a-out','c-out','alertes','k-top'])document.getElementById(id).innerHTML='';
   trouvailles=[]; rel=null; choisi=null; annErr=''; erreur=''; etat=etatVide(); annRes=null; ann={...ANN0}; faites=[]; releves=[]; visites=[]; saisies=[]; formulaire=null; pre={}; role=null; document.getElementById('atelier').innerHTML=''; pret = false; toutRendre(); return; } charger().catch((e) => { pret = false; cloudMsg = e.message; }).finally(toutRendre); }, 0); });
   } catch (e) { cloudMsg = 'Pas de connexion. Recharge la page.'; toutRendre(); }
 }
