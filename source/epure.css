@@ -373,3 +373,10 @@ body .viewfinder:has(img[hidden])::before {
 }
 #lecture-auto ul,#comparaisons ul { margin: 0; padding-left: 18px }
 #lecture-auto .btn,#comparaisons .btn { display: grid; place-items: center }
+/* Les grandes cartes utilisent les illustrations individuelles en plein cadre. */
+body .deck .hero:is(.bag,.shoe) {
+  background: linear-gradient(0deg,#181122 2%,transparent 55%),var(--photo,var(--bag)) center/cover;
+}
+body .deck .hero:is(.bag,.shoe)::after { display:none }
+#lecture-auto li,#comparaisons li { padding-block: 8px }
+#lecture-auto li button,#comparaisons li button { margin-top: 6px; width: 100% }
