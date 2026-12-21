@@ -219,7 +219,7 @@ body .metrics a:last-child { background: linear-gradient(135deg,#284952,#252534 
   body .home-title { font-size: clamp(26px,8vw,36px); letter-spacing: -.05em; margin: 0 0 5px }
   body #v-aujourdhui .coach { margin: 0; padding: 0; font-size: clamp(14px,4.3vw,19px) }
   body #v-aujourdhui .coach:before { bottom: 56px; width: 40px; height: 40px }
-  .deck { height: clamp(245px,48svh,97vw); margin-inline: -18px }
+  .deck { height: clamp(245px,48svh,97vw); margin-inline: -12px }
   .deck .hero { inset: 5% 10%; padding-bottom: 22px }
   .steps { margin-top: -12px }
   .metrics a { min-height: 66px }
