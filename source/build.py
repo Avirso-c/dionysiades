@@ -8,7 +8,7 @@ for asset in Path('assets').iterdir():
     if asset.suffix in ('.woff2','.webp'):
         mime='font/woff2' if asset.suffix=='.woff2' else 'image/webp'
         styles=styles.replace('@'+asset.name+'@','data:'+mime+';base64,'+base64.b64encode(asset.read_bytes()).decode())
-t=t.replace('</style>',styles+'\n</style>').replace('</script>',Path('epure.js').read_text()+'\n</script>')
+t=t.replace('</style>',styles+'\n</style>').replace('</script>',Path('epure.js').read_text()+'\n'+Path('lecture.js').read_text()+'\n</script>')
 st=lambda f,cut=None:(lambda s:s[s.index(cut):] if cut else s)(open(f).read()).replace('export function','function').replace('export ','')
 calc=st('calc.mjs','const v =')
 jr=st('journal.mjs').replace("const r2 = (n) => Math.round(n * 100) / 100;\n","")
@@ -24,8 +24,11 @@ open('site/index.html','w').write(h.replace('__HEAD_EXTRA__',''))
 open('pwa/index.html','w').write(h.replace('__HEAD_EXTRA__','\n<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#F8F5ED">\n<link rel="apple-touch-icon" href="icon-192.png">'))
 json.dump({"name":"Les Dionysiades","short_name":"Dionysiades","start_url":"./","scope":"./","display":"standalone","share_target":{"action":"./","method":"GET","params":{"title":"titre","text":"texte","url":"lien"}},"background_color":"#F8F5ED","theme_color":"#F8F5ED","lang":"fr",
  "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]},open('pwa/manifest.webmanifest','w'),ensure_ascii=False,indent=1)
+import shutil
+for asset in Path('assets/ocr').iterdir():
+    shutil.copyfile(asset, Path('pwa') / asset.name)
 open('pwa/sw.js','w').write('''// Service worker : réseau d'abord (pour toujours avoir la dernière version), cache en secours hors connexion.
-const CACHE = 'dionysiades-nacre-candidat-6-__CACHE__', FICHIERS = ['./', './index.html', './manifest.webmanifest', './icon-192.png','./icon-512.png'];
+const CACHE = 'dionysiades-nacre-candidat-6-__CACHE__', FICHIERS = ['./', './index.html', './manifest.webmanifest', './icon-192.png','./icon-512.png','./tesseract.min.js','./worker.min.js','./tesseract-core-lstm.wasm.js','./fra.traineddata.gz'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("dionysiades-nacre-") && k !== CACHE).map((k) => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', (e) => { const u = new URL(e.request.url);

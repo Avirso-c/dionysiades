@@ -22,11 +22,12 @@ function aideStock(a){
 let trouvailles=[];
 function outils(){
   rappeler().catch(()=>{});
+  globalThis.queueMicrotask?.(()=>globalThis.actualiserComparaisons?.());
   const b=bilan(etat,config,auj());
   const messages=[b.aRecevoir>0?'Paiements en attente · '+eur(b.aRecevoir):'',b.dorment.length?b.dorment.length+' annonce(s) à revoir':'',b.disponible<=0?'Aucun budget disponible pour acheter.':'',TENDANCES[0]?.date===auj()?'Veille du jour disponible.':''];
   elD('alertes').innerHTML=messages.filter(Boolean).map(x=>'<a class="sec" href="#journal">'+esc(x)+'</a>').join('');
-  elD('atelier').innerHTML='<details class="card"><summary>Chasseur · comparer mes annonces</summary><p>Importe tes observations autorisées en JSON. Les prix de revente sont des hypothèses. Priorité aux frais nuls, puis au gain estimé. Une vente indiquée par eBay ne prouve ni le montant final négocié ni son encaissement.</p><input type="file" id="chasse" accept=".json"><div id="choix" role="status"></div></details>'+
-  (role==='admin'?'<details class="card"><summary>Veilleur · importer une veille</summary><p>Vérifie les sources et les droits avant import. Un fichier JSON par date. '+(CLOUD?'Enregistrement partagé.':'Sur cet appareil uniquement.')+'</p><input type="file" id="veille" accept=".json"><p id="suiviVeille" role="status"></p></details>':'')+
+  elD('atelier').innerHTML='<details class="card"><summary>Chasseur · comparer mes annonces</summary><a class="btn go" href="#annonce" data-capture>Analyser une capture ou une photo</a><div id="comparaisons"></div><details><summary>Import avancé</summary><p>Importe tes observations autorisées en JSON. Les prix de revente sont des hypothèses. Priorité aux frais nuls, puis au gain estimé. Une vente indiquée par eBay ne prouve ni le montant final négocié ni son encaissement.</p><input type="file" id="chasse" accept=".json"></details><div id="choix" role="status"></div></details>'+
+  (role==='admin'?'<details class="card"><summary>Veilleur</summary><a class="btn" href="#chercher">Explorer les pistes</a><details><summary>Import avancé</summary><p>Vérifie les sources et les droits avant import. Un fichier JSON par date. '+(CLOUD?'Enregistrement partagé.':'Sur cet appareil uniquement.')+'</p><input type="file" id="veille" accept=".json"></details><p id="suiviVeille" role="status"></p></details>':'')+
   '<details class="card"><summary>Mes repères commerciaux</summary><p>Compare la même référence, dans un état comparable. Une annonce disparue ne prouve aucune vente.</p><p>Demande une photo du numéro de modèle et des défauts. En cas de doute sur l’authenticité, passe.</p><p>Déduis transport, protection, emballage et charges de ton estimation. Vérifie le total au paiement.</p><p>Pour un retour, conserve le suivi et le justificatif du débit. Saisis séparément les frais perdus.</p><a class="sec" href="#releve">Faire un relevé</a><a class="sec" href="#plan">Mes démarches</a></details>';
 }
 elD('atelier').addEventListener('change',async ev=>{
@@ -59,6 +60,7 @@ elD('scan').addEventListener('change',async ev=>{
   try{
     if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>12000000)throw Error();
     img=await createImageBitmap(f);
+    if(f!==elD("scan").files[0])return;
     const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
     const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,64,64);
     const px=ctx.getImageData(0,0,64,64).data;let lum=0;
@@ -66,9 +68,10 @@ elD('scan').addEventListener('change',async ev=>{
     out.textContent=lum<55?'Photo sombre. Rapproche-toi de la lumière.':lum>225?'Photo très claire. Vérifie les reflets.':'Lumière moyenne. Vérifie la netteté.';
     if(!globalThis.BarcodeDetector){out.textContent+=' Lecture de code indisponible.';return;}
     const codes=await new BarcodeDetector().detect(img);
-    if(codes.length&&/^\d{8,14}$/.test(codes[0].rawValue)){elD('gtin').value=codes[0].rawValue;modifierGTIN();}
+    if(f!==elD("scan").files[0])return;
+    if(codes.length&&/^\d{8,14}$/.test(codes[0].rawValue)){elD('gtin').value=codes[0].rawValue;modifierGTIN();elD('verifierGTIN').click();}
     out.textContent+=codes.length?' Code lu · '+codes[0].rawValue.slice(0,100):' Aucun code lisible.';
-  }catch{out.textContent='Lecture impossible. Essaie une photo JPEG nette de moins de 12 Mo.';}finally{img?.close();}
+  }catch{if(f!==elD("scan").files[0])return;out.textContent='Lecture impossible. Essaie une photo JPEG nette de moins de 12 Mo.';}finally{img?.close();}
 });
 elD('n-out').addEventListener('input',()=>{
   if(annRes){annRes=null;const r=elD('resultat');if(r)r.hidden=true;}
@@ -163,7 +166,10 @@ elD('guide').addEventListener('click',ev=>{
   if(action==='scan')cibleGuide=action;
   location.hash='#'+route;
   if(action==='scan'||action==='chasse'){
-    const d=elD(action).closest('details');d.open=true;d.scrollIntoView({block:'center'});
+    const d=elD(action).closest('details');
+    d.open=true;
+    if(action==='chasse')d.parentElement.closest('details').open=true;
+    d.scrollIntoView({block:'center'});
   }
 });
 

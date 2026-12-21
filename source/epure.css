@@ -362,3 +362,14 @@ body .viewfinder:has(img[hidden])::before {
   padding: 5px 12px;
   border-radius: 20px;
 }
+#lecture-auto:not(:empty),#comparaisons:not(:empty) {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 20px;
+  margin-top: 12px;
+  background: var(--glass);
+  overflow-wrap: anywhere;
+}
+#lecture-auto ul,#comparaisons ul { margin: 0; padding-left: 18px }
+#lecture-auto .btn,#comparaisons .btn { display: grid; place-items: center }

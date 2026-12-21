@@ -47,13 +47,14 @@ if (typeof document.createElement === 'function' && document.body?.append) {
   showWelcome();
   const scanner=document.querySelector('#v-annonce details');
   const scan=document.querySelector('#scan');
-  scan.insertAdjacentHTML('beforebegin','<label class="viewfinder" for="scan"><img hidden alt="Aperçu de la photo"><span>Prendre une photo</span></label><button type="button" class="btn library">Choisir dans mes photos</button>');
+  scan.insertAdjacentHTML('beforebegin','<label class="viewfinder" for="scan"><img hidden alt="Aperçu de la photo"><span>Prendre une photo</span></label><button type="button" class="btn library">Analyser mes captures</button>');
   const preview=scanner.querySelector('img');
   scanner.querySelector('.library').onclick=()=>{
+    scan.multiple=true;
     scan.removeAttribute('capture');
     scan.click();
   };
-  scanner.querySelector('label.viewfinder').onclick=()=>scan.setAttribute('capture','environment');
+  scanner.querySelector('label.viewfinder').onclick=()=>{scan.multiple=false;scan.setAttribute('capture','environment');};
   scan.addEventListener('change',()=>{
     if(preview.src)URL.revokeObjectURL(preview.src);
     preview.hidden=true;
