@@ -1,6 +1,14 @@
 # Assemble l'application : site/ (page Claude, stockage local) et pwa/ (vraie adresse, base Supabase, installable).
 import json, os, hashlib
 t=open('page.tpl.html').read()
+import base64
+from pathlib import Path
+styles=Path('epure.css').read_text()
+for asset in Path('assets').iterdir():
+    if asset.suffix in ('.woff2','.webp'):
+        mime='font/woff2' if asset.suffix=='.woff2' else 'image/webp'
+        styles=styles.replace('@'+asset.name+'@','data:'+mime+';base64,'+base64.b64encode(asset.read_bytes()).decode())
+t=t.replace('</style>',styles+'\n</style>').replace('</script>',Path('epure.js').read_text()+'\n</script>')
 st=lambda f,cut=None:(lambda s:s[s.index(cut):] if cut else s)(open(f).read()).replace('export function','function').replace('export ','')
 calc=st('calc.mjs','const v =')
 jr=st('journal.mjs').replace("const r2 = (n) => Math.round(n * 100) / 100;\n","")
@@ -37,5 +45,9 @@ for s in (192,512):
     for j,l in enumerate(D):
         for i,ch in enumerate(l):
             if ch=='#': d.ellipse((x0+i*pas-r,y0+j*pas-r,x0+i*pas+r,y0+j*pas+r),fill=(0x14,0x18,0x1d))
-    im.save(f'pwa/icon-{s}.png')
+    pearl=Image.open('assets/art0.webp').convert('RGB')
+    pearl.resize((s,s),Image.Resampling.LANCZOS).save(f'pwa/icon-{s}.png')
+for name in ['manifest.webmanifest','index.html']:
+    path=Path('pwa')/name
+    path.write_text(path.read_text().replace('#F8F5ED','#15141e'))
 print('ok', os.listdir('pwa'))
