@@ -265,3 +265,100 @@ body .wallet-card > p:nth-child(-n+2) { grid-column: 2; margin: 0; min-height: 0
   box-shadow: inset 0 1px 5px #ffdbeb91,0 8px 18px #09071977;
 }
 #p-out .card .big { font-size: clamp(24px,6.6vw,32px); line-height: 1.2 }
+
+/* Zones illustrées de la planche originale, repère 920 × 518.
+   Chaque position est le décalage divisé par la dimension libre. */
+:root { --planche: url("@planche.webp@") }
+body .welcome[open] {
+  background: radial-gradient(ellipse at 60% 48%,#694957,#221727 68%);
+  padding-top: 42dvh;
+  isolation: isolate;
+}
+.welcome::before,.welcome::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 42dvh;
+  z-index: -1;
+  background: var(--planche) 3.175% 4.48% / 560.98% 551.06%;
+  mask-image: linear-gradient(transparent,#000 10%,#000 94%,transparent);
+}
+.welcome::after {
+  inset: auto 0 0;
+  height: 25dvh;
+  background: var(--welcome) center bottom / 100% 400%;
+  mask-image: linear-gradient(transparent,#000 45%);
+}
+body .welcome h1 { font-size: clamp(30px,min(10vw,5.6dvh),50px); margin-bottom: 12px }
+body .welcome p { max-width: 12em; margin-top: 16px }
+body .deck .hero:is(.bag,.shoe) {
+  background: linear-gradient(140deg,#d9d4fa,#8a6c85 55%,#54364d 74%,#b07d85);
+}
+.deck .hero:is(.bag,.shoe)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 67%;
+  background: var(--planche) 74.545% 10.407% / 613.333% 681.58%;
+  mask-image: linear-gradient(#000 75%,transparent);
+}
+.deck .hero.shoe::after {
+  background-position: 51.66% 21.88%;
+  background-size: 876.19% 849.18%;
+}
+body .deck .hero strong { text-shadow: 0 2px 6px #180c19,0 1px 3px #180c19 }
+body .wallet-card::before,.empty-wallet::before {
+  background: var(--planche) 66.705% 70.386% / 1586.21% 996.15%;
+  mask-image: radial-gradient(ellipse,#000 54%,transparent 73%);
+}
+body .viewfinder {
+  aspect-ratio: 149/154;
+  background: var(--planche) 97.795% 13.46% / 617.45% 336.36%;
+}
+body .viewfinder:has(img[hidden])::after { display:none }
+body .viewfinder span { background: #16121bec; font-weight: 600 }
+body .viewfinder img:not([hidden]) { object-fit: contain }
+#v-annonce details:has(#scan)[open] { background: transparent; padding: 0; border: 0; box-shadow: none }
+#v-annonce .library { width: 100%; margin-top: 12px }
+/* Conserver les proportions du coquillage et la branche à gauche du titre. */
+body .welcome::before {
+  top: auto;
+  bottom: 58%;
+  height: min(42dvh,57vw,290px);
+  mask-image: linear-gradient(transparent,#000 13%,#000 94%,transparent);
+}
+.welcome > div::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 34%;
+  width: 15%;
+  height: 48%;
+  z-index: -1;
+  background: var(--planche) 2.46% 22.9% / 3680% 414.4%;
+  mask-image: linear-gradient(90deg,#000,transparent),linear-gradient(transparent,#000 16%,#000 82%,transparent);
+  mask-composite: intersect;
+}
+body .wallet-card::before { height: auto; aspect-ratio: 58/52 }
+body .deck .hero.bag::after {
+  height: auto;
+  aspect-ratio: 150/76;
+  top: 5%;
+  mask-image: radial-gradient(ellipse 66% 80%,#000 63%,transparent 86%);
+}
+body .viewfinder:has(img[hidden]) {
+  background-position: 97.795% 17.85%;
+  background-size: 617.45% 386.57%;
+}
+body .viewfinder:has(img[hidden])::before {
+  content: "Exemple";
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: #17131fe8;
+  color: white;
+  font-size: 14px;
+  padding: 5px 12px;
+  border-radius: 20px;
+}
