@@ -335,11 +335,12 @@ async function ajouterPhotoStock(id, file) {
 function renderJournal() {
   const o = document.getElementById('j-out'), b = bilan(etat, config, auj());
   let h = CLOUD ? '' : '<p class="grey">Ces données restent sur cet appareil pour l\'instant.</p>';
-  if (!etat.apports.length) h += '<div class="card"><p class="big">Commence ici.</p><p>Dis-moi combien tu as mis.</p></div>';
+  if (!etat.apports.length) h += '<div class="empty-wallet"><strong>Mon portefeuille</strong><p>Ajoute ton premier apport pour connaître ton budget disponible.</p></div>';
   else {
     const neg = b.disponible <= 0;
     h += '<div class="card wallet-card' + (neg ? ' alert' : '') + '"><p class="grey">Tu peux dépenser</p><p class="big">' + eur(Math.max(0, b.disponible)) + '</p><p>Dans l\'idéal, pas plus de <b>' + eur(b.maxParArticle) + '</b> par article.</p><p class="grey">Ne dépasse jamais le disponible, tous frais compris.</p>'
       + '<details><summary><span>Pourquoi ?</span><span class="grey">Voir le calcul</span></summary><p class="why">En caisse : ' + eur(b.tresorerie) + '.</p><p class="why">On enlève : ' + eur(b.reserve) + ' (on n\'y touche pas), ' + eur(b.resteTransport) + ' (trajets à venir), ' + eur(b.resteMateriel) + ' (matériel à venir), ' + eur(b.cotisations) + ' (cotisations à payer).</p></details></div>';
+    h += '<div class="balance-lines">' + [['En stock',b.stockImmobilise],['En attente',b.aRecevoir],['Remboursé',b.remboursements],['Bénéfice réalisé',b.benefice]].map(([label,value])=>'<div><span>'+label+'</span><b>'+eur(value)+'</b></div>').join('')+'</div>';
     for (const a of b.dorment) h += '<div class="card"><div class="row">' + signe('alerte') + '<p><b>' + esc(a.nom) + '</b> ne se vend pas depuis ' + config.securite.jours_avant_alerte_stock.valeur + ' jours. Vérifie la demande et les annonces comparables avant de modifier le prix.</p></div></div>';
   }
   if (formulaire) { const f = FORMS[formulaire];

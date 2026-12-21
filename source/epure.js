@@ -20,7 +20,7 @@ if (typeof document.createElement === 'function' && document.body?.append) {
   });
   const mission = document.createElement('div');
   mission.addEventListener('click',e=>{
-    if(e.target.closest('.hero.wallet') && !etat.apports.length){
+    if(e.target.closest('[data-budget]') && !etat.apports.length){
       e.preventDefault();
       location.hash='journal';
       document.querySelector('[data-form="apport"]')?.click();
@@ -30,6 +30,72 @@ if (typeof document.createElement === 'function' && document.body?.append) {
   mission.className='mission';
   coach.after(mission);
   const title=home.querySelector('h1');
+  const welcome=document.createElement('dialog');
+  welcome.className='welcome';
+  welcome.innerHTML='<div><h1>Les Dionysiades</h1><p>Ton alliée pour acheter, revendre et suivre ton argent.</p></div><form method="dialog"><button class="go">Commencer →</button></form>';
+  document.body.append(welcome);
+  const brand=document.querySelector('.app');
+  brand.innerHTML='<a href="#bienvenue">Les Dionysiades</a>';
+  function showWelcome(){
+    if(location.hash==='#bienvenue' && !welcome.open)welcome.showModal();
+    else if(location.hash!=='#bienvenue' && welcome.open)welcome.close();
+  }
+  welcome.onclose=()=>{
+    if(location.hash==='#bienvenue')location.replace('#aujourdhui');
+  };
+  window.addEventListener('hashchange',showWelcome);
+  showWelcome();
+  const scanner=document.querySelector('#v-annonce details');
+  const scan=document.querySelector('#scan');
+  scan.insertAdjacentHTML('beforebegin','<label class="viewfinder" for="scan"><img hidden alt="Aperçu de la photo"><span>Prendre une photo</span></label><button type="button" class="btn library">Choisir dans mes photos</button>');
+  const preview=scanner.querySelector('img');
+  scanner.querySelector('.library').onclick=()=>{
+    scan.removeAttribute('capture');
+    scan.click();
+  };
+  scanner.querySelector('label.viewfinder').onclick=()=>scan.setAttribute('capture','environment');
+  scan.addEventListener('change',()=>{
+    if(preview.src)URL.revokeObjectURL(preview.src);
+    preview.hidden=true;
+    const file=scan.files[0];
+    if(file && file.size<=12000000 && /^image\/(jpeg|png|webp)$/.test(file.type)){
+      preview.onload=()=>preview.hidden=false;
+      preview.src=URL.createObjectURL(file);
+    }
+  });
+  home.querySelector('.quick a').addEventListener('click',()=>scanner.open=true);
+  let slide=0;
+  function rotate(index){
+    const cards=[...mission.querySelectorAll('.hero')];
+    slide=(index+cards.length)%cards.length;
+    cards.forEach((card,i)=>{
+      const offset=(i-slide+4)%3-1;
+      card.dataset.offset=offset;
+      card.inert=offset!==0;
+    });
+    mission.querySelectorAll('.steps button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===slide)));
+  }
+  let origin=null;
+  mission.addEventListener('pointerdown',e=>{
+    if(e.isPrimary && e.target.closest('.hero'))origin=[e.clientX,e.clientY];
+  });
+  mission.addEventListener('pointercancel',()=>origin=null);
+  mission.addEventListener('pointerup',e=>{
+    if(!origin || !e.isPrimary)return;
+    const dx=e.clientX-origin[0], dy=e.clientY-origin[1];
+    origin=null;
+    if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.4)rotate(slide-Math.sign(dx));
+  });
+  mission.addEventListener('click',e=>{
+    const dot=e.target.closest('[data-slide]');
+    if(dot)rotate(Number(dot.dataset.slide));
+  });
+  mission.addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();
+    rotate(slide+(e.key==='ArrowRight'?1:-1));
+    mission.querySelector('[data-offset="0"]').focus();
+  });
   title.innerHTML='Bonjour <span aria-hidden="true">✦</span>';
   title.setAttribute('aria-label','Aujourd’hui');
   home.querySelector('.quick').insertAdjacentHTML('afterend','<h2>Opportunités</h2>');
@@ -58,8 +124,16 @@ if (typeof document.createElement === 'function' && document.body?.append) {
     else if(!achatsAutorises(faites)){task='Terminer mes démarches';target='plan';}
     else if(b.disponible<=0){task='Vérifier mes dépenses';target='journal';art='wallet';}
     const money=etat.apports.length?eur(Math.max(0,b.disponible)):'À définir';
-    mission.innerHTML='<a class="hero '+art+'" href="#'+target+'"><span>Mission du jour</span><strong>'+task+'</strong><i aria-hidden="true">→</i></a>'+
+    const actions=[[task,target,art,'Mission du jour'],['Explorer les pistes','chercher','shoe','Opportunités'],['Scanner un objet','annonce','camera','Vérification']];
+    const actionId=task+target;
+    if(mission.dataset.task!==actionId)slide=0;
+    mission.dataset.task=actionId;
+    mission.innerHTML='<div class="deck">'+actions.map(([label,route,photo,category],i)=>
+      '<a class="hero '+photo+'" href="#'+route+'" '+(i===0&&!etat.apports.length?'data-budget':'')+'><span>'+category+'</span><strong>'+label+'</strong><i aria-hidden="true">→</i></a>').join('')+
+      '</div><div class="steps">'+actions.map(([label],i)=>'<button data-slide="'+i+'" aria-label="'+label+'"></button>').join('')+'</div>'+
       '<div class="metrics"><a href="#journal"><span>Disponible</span><b>'+money+'</b></a><a href="#journal"><span>En stock</span><b>'+b.nbEnStock+' article'+(b.nbEnStock===1?'':'s')+'</b></a></div>';
+    mission.querySelector('.hero.camera:last-child').onclick=()=>scanner.open=true;
+    rotate(slide);
     coach.textContent=pending?'Une vente à expédier.':b.aRecevoir>0?eur(b.aRecevoir)+' en attente.':'Prête pour ta prochaine action ?';
     const cards=[...document.querySelectorAll('#ring .piece')];
     cards.forEach((card,i)=>{

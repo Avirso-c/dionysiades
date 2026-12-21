@@ -1,5 +1,5 @@
 // Service worker : réseau d'abord (pour toujours avoir la dernière version), cache en secours hors connexion.
-const CACHE = 'dionysiades-nacre-candidat-6-8bdb9e4942ba0c8d', FICHIERS = ['./', './index.html', './manifest.webmanifest', './icon-192.png','./icon-512.png'];
+const CACHE = 'dionysiades-nacre-candidat-6-28b2ee2ebcc8dc27', FICHIERS = ['./', './index.html', './manifest.webmanifest', './icon-192.png','./icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("dionysiades-nacre-") && k !== CACHE).map((k) => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', (e) => { const u = new URL(e.request.url);
