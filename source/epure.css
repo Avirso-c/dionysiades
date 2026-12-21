@@ -319,7 +319,7 @@ body .viewfinder {
 body .viewfinder:has(img[hidden])::after { display:none }
 body .viewfinder span { background: #16121bec; font-weight: 600 }
 body .viewfinder img:not([hidden]) { object-fit: contain }
-#v-annonce details:has(#scan)[open] { background: transparent; padding: 0; border: 0; box-shadow: none }
+#v-annonce details:has(#scan)[open] { background: transparent; box-shadow: none }
 #v-annonce .library { width: 100%; margin-top: 12px }
 /* Conserver les proportions du coquillage et la branche à gauche du titre. */
 body .welcome::before {
