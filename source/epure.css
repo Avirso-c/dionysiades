@@ -186,3 +186,82 @@ body .wallet-card .big{margin:10px 0;letter-spacing:-.055em}
 #v-journal .empty-wallet strong{font-size:24px;font-weight:450}
 @media(max-width:390px){.metrics a{padding-left:12px}.metrics a:before{display:none}.deck .hero{padding:16px 54px 16px 14px}.deck .hero strong{font-size:20px}}
 @media(min-width:900px){.deck{height:375px}.mission .metrics{margin-bottom:0}#v-annonce:not([hidden]){display:grid;max-width:1020px;grid-template-columns:1fr 1fr;gap:0 28px}#v-annonce h1{grid-column:1/-1}#v-annonce details{align-self:start}}
+
+/* Proportions de la planche ÉPURE */
+body .welcome[open] {
+  padding: 41dvh min(8vw,40px) max(8dvh,env(safe-area-inset-bottom));
+  background-size: 100% 100%;
+  overflow: auto;
+}
+.welcome h1 { margin-bottom: 10px; font-size: clamp(32px,9.6vw,48px) }
+.welcome small { font-size: 16px; font-weight: 400 }
+.welcome p { max-width: 13em; font-size: clamp(17px,4.9vw,22px); line-height: 1.28 }
+.welcome form { width: min(86%,330px); margin-inline: auto }
+.welcome button.go {
+  min-height: 60px;
+  font-size: 20px;
+  font-weight: 550;
+  background: linear-gradient(165deg,#fff1ed,#eaa8cb 45%,#eac3ff 76%,#fdfae9);
+  box-shadow: inset 0 2px 6px white,0 0 24px #ffc4ecd4,0 10px 24px #230d33;
+}
+body .deck .hero {
+  border-radius: 17% 17% 13% 13%;
+  box-shadow: inset 0 2px 5px white,inset 10px -8px 25px #ffc0e4aa,inset -8px 3px 20px #f4cbff70,0 8px 16px #0e0a1f99;
+}
+.deck .hero:before {
+  background: linear-gradient(0deg,#39213e 0%,#3f2744bd 23%,transparent 52%),linear-gradient(130deg,#d9d3ff91,transparent 37%,#ffbe9f60);
+}
+.deck .hero i { box-shadow: inset 0 1px 5px white,0 0 14px #f7a4ee }
+.deck .hero span { box-shadow: 0 0 15px #fd9dd9 }
+body .metrics a { border-radius: 22px; background: linear-gradient(135deg,#55395688,#262738 60%); box-shadow: inset 0 1px 3px #ffffff66,0 6px 12px #08071866 }
+body .metrics a:last-child { background: linear-gradient(135deg,#284952,#252534 65%) }
+@media(max-width:899px) {
+  body .home-title { font-size: clamp(26px,8vw,36px); letter-spacing: -.05em; margin: 0 0 5px }
+  body #v-aujourdhui .coach { margin: 0; padding: 0; font-size: clamp(14px,4.3vw,19px) }
+  body #v-aujourdhui .coach:before { bottom: 56px; width: 40px; height: 40px }
+  .deck { height: clamp(245px,48svh,97vw); margin-inline: -18px }
+  .deck .hero { inset: 5% 10%; padding-bottom: 22px }
+  .steps { margin-top: -12px }
+  .metrics a { min-height: 66px }
+  body section:not(#v-aujourdhui)>h1 { font-size: 24px; text-align: center }
+}
+body .wallet-card:before { position: static; float: left; width: 32%; height: 100px; margin-right: 10px }
+body .wallet-card .big { font-size: clamp(27px,8vw,42px); min-height: 60px }
+.wallet-card .big + p { clear: both }
+.balance-lines div:last-child {
+  border-radius: 22px; padding: 24px 16px; flex-wrap: wrap;
+  background: linear-gradient(140deg,#80575d,#493c58 48%,#254955);
+  box-shadow: inset 0 1px 5px #fff8,0 6px 14px #121023;
+}
+.balance-lines div:last-child b { font-size: 24px }
+.purchase-path ol { padding: 0; margin: 8px 0; list-style: none }
+.purchase-path li {
+  position: relative; display: grid; padding: 9px 14px 9px 57px; margin-bottom: 9px;
+  background: linear-gradient(115deg,#514854,#272333); border-radius: 25px;
+  box-shadow: inset 0 1px 3px #fff7;
+}
+.purchase-path li:before {
+  content: ''; position: absolute; left: 10px; top: calc(50% - 15px);
+  width: 30px; height: 30px; display: grid; place-items: center;
+  border-radius: 50%; background: #574e60; box-shadow: inset 0 1px 4px white;
+}
+.purchase-path li.done:before { content: '✓'; background: linear-gradient(#cafa97,#68b538); color: #17290f }
+.purchase-path li.next { background: linear-gradient(120deg,#905047,#633655); box-shadow: inset 0 1px 6px #fff9,0 0 12px #f58bb555 }
+.purchase-path li.next:before { content: '→'; background: linear-gradient(#ffdaa9,#ee886a); color: #371c20 }
+.purchase-path small { color: #f5edf6 }
+body .wallet-card {
+  display: grid;
+  grid-template-columns: minmax(64px,30%) minmax(0,1fr);
+  align-items: center;
+  column-gap: 12px;
+}
+body .wallet-card:before { grid-area: 1 / 1 / 3 / 2; width: 100%; margin: 0 }
+body .wallet-card > * { grid-column: 1 / -1 }
+body .wallet-card > p:nth-child(-n+2) { grid-column: 2; margin: 0; min-height: 0 }
+#v-plan .bar { background: #211a2d; border-radius: 20px; overflow: hidden }
+#v-plan .bar div { background: var(--pearl); box-shadow: 0 0 12px #f4bae5 }
+#p-out .card:has([data-fait]) {
+  background: radial-gradient(ellipse at top left,#71435e,transparent 58%),linear-gradient(145deg,#383248,#191b29);
+  box-shadow: inset 0 1px 5px #ffdbeb91,0 8px 18px #09071977;
+}
+#p-out .card .big { font-size: clamp(24px,6.6vw,32px); line-height: 1.2 }

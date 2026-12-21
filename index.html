@@ -348,6 +348,85 @@ body .wallet-card .big{margin:10px 0;letter-spacing:-.055em}
 @media(max-width:390px){.metrics a{padding-left:12px}.metrics a:before{display:none}.deck .hero{padding:16px 54px 16px 14px}.deck .hero strong{font-size:20px}}
 @media(min-width:900px){.deck{height:375px}.mission .metrics{margin-bottom:0}#v-annonce:not([hidden]){display:grid;max-width:1020px;grid-template-columns:1fr 1fr;gap:0 28px}#v-annonce h1{grid-column:1/-1}#v-annonce details{align-self:start}}
 
+/* Proportions de la planche ÉPURE */
+body .welcome[open] {
+  padding: 41dvh min(8vw,40px) max(8dvh,env(safe-area-inset-bottom));
+  background-size: 100% 100%;
+  overflow: auto;
+}
+.welcome h1 { margin-bottom: 10px; font-size: clamp(32px,9.6vw,48px) }
+.welcome small { font-size: 16px; font-weight: 400 }
+.welcome p { max-width: 13em; font-size: clamp(17px,4.9vw,22px); line-height: 1.28 }
+.welcome form { width: min(86%,330px); margin-inline: auto }
+.welcome button.go {
+  min-height: 60px;
+  font-size: 20px;
+  font-weight: 550;
+  background: linear-gradient(165deg,#fff1ed,#eaa8cb 45%,#eac3ff 76%,#fdfae9);
+  box-shadow: inset 0 2px 6px white,0 0 24px #ffc4ecd4,0 10px 24px #230d33;
+}
+body .deck .hero {
+  border-radius: 17% 17% 13% 13%;
+  box-shadow: inset 0 2px 5px white,inset 10px -8px 25px #ffc0e4aa,inset -8px 3px 20px #f4cbff70,0 8px 16px #0e0a1f99;
+}
+.deck .hero:before {
+  background: linear-gradient(0deg,#39213e 0%,#3f2744bd 23%,transparent 52%),linear-gradient(130deg,#d9d3ff91,transparent 37%,#ffbe9f60);
+}
+.deck .hero i { box-shadow: inset 0 1px 5px white,0 0 14px #f7a4ee }
+.deck .hero span { box-shadow: 0 0 15px #fd9dd9 }
+body .metrics a { border-radius: 22px; background: linear-gradient(135deg,#55395688,#262738 60%); box-shadow: inset 0 1px 3px #ffffff66,0 6px 12px #08071866 }
+body .metrics a:last-child { background: linear-gradient(135deg,#284952,#252534 65%) }
+@media(max-width:899px) {
+  body .home-title { font-size: clamp(26px,8vw,36px); letter-spacing: -.05em; margin: 0 0 5px }
+  body #v-aujourdhui .coach { margin: 0; padding: 0; font-size: clamp(14px,4.3vw,19px) }
+  body #v-aujourdhui .coach:before { bottom: 56px; width: 40px; height: 40px }
+  .deck { height: clamp(245px,48svh,97vw); margin-inline: -18px }
+  .deck .hero { inset: 5% 10%; padding-bottom: 22px }
+  .steps { margin-top: -12px }
+  .metrics a { min-height: 66px }
+  body section:not(#v-aujourdhui)>h1 { font-size: 24px; text-align: center }
+}
+body .wallet-card:before { position: static; float: left; width: 32%; height: 100px; margin-right: 10px }
+body .wallet-card .big { font-size: clamp(27px,8vw,42px); min-height: 60px }
+.wallet-card .big + p { clear: both }
+.balance-lines div:last-child {
+  border-radius: 22px; padding: 24px 16px; flex-wrap: wrap;
+  background: linear-gradient(140deg,#80575d,#493c58 48%,#254955);
+  box-shadow: inset 0 1px 5px #fff8,0 6px 14px #121023;
+}
+.balance-lines div:last-child b { font-size: 24px }
+.purchase-path ol { padding: 0; margin: 8px 0; list-style: none }
+.purchase-path li {
+  position: relative; display: grid; padding: 9px 14px 9px 57px; margin-bottom: 9px;
+  background: linear-gradient(115deg,#514854,#272333); border-radius: 25px;
+  box-shadow: inset 0 1px 3px #fff7;
+}
+.purchase-path li:before {
+  content: ''; position: absolute; left: 10px; top: calc(50% - 15px);
+  width: 30px; height: 30px; display: grid; place-items: center;
+  border-radius: 50%; background: #574e60; box-shadow: inset 0 1px 4px white;
+}
+.purchase-path li.done:before { content: '✓'; background: linear-gradient(#cafa97,#68b538); color: #17290f }
+.purchase-path li.next { background: linear-gradient(120deg,#905047,#633655); box-shadow: inset 0 1px 6px #fff9,0 0 12px #f58bb555 }
+.purchase-path li.next:before { content: '→'; background: linear-gradient(#ffdaa9,#ee886a); color: #371c20 }
+.purchase-path small { color: #f5edf6 }
+body .wallet-card {
+  display: grid;
+  grid-template-columns: minmax(64px,30%) minmax(0,1fr);
+  align-items: center;
+  column-gap: 12px;
+}
+body .wallet-card:before { grid-area: 1 / 1 / 3 / 2; width: 100%; margin: 0 }
+body .wallet-card > * { grid-column: 1 / -1 }
+body .wallet-card > p:nth-child(-n+2) { grid-column: 2; margin: 0; min-height: 0 }
+#v-plan .bar { background: #211a2d; border-radius: 20px; overflow: hidden }
+#v-plan .bar div { background: var(--pearl); box-shadow: 0 0 12px #f4bae5 }
+#p-out .card:has([data-fait]) {
+  background: radial-gradient(ellipse at top left,#71435e,transparent 58%),linear-gradient(145deg,#383248,#191b29);
+  box-shadow: inset 0 1px 5px #ffdbeb91,0 8px 18px #09071977;
+}
+#p-out .card .big { font-size: clamp(24px,6.6vw,32px); line-height: 1.2 }
+
 </style>
 </head>
 <body>
@@ -361,7 +440,7 @@ body .wallet-card .big{margin:10px 0;letter-spacing:-.055em}
 <div class="navb"><button type="button" id="prev" aria-label="Article précédent">‹</button><p id="pos" class="grey"></p><button type="button" id="next" aria-label="Article suivant">›</button></div>
 <div id="alertes" role="status"></div><div id="a-out"></div><div id="atelier"></div><details class="card"><summary>Guide pas à pas</summary><div id="guide"></div></details><button class="btn" id="notifier" hidden>Rappels à l’ouverture de l’accueil</button><p id="avis" role="status"></p></section>
 <section id="v-plan" hidden><h1>Mes étapes</h1><div id="p-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
-<section id="v-annonce" hidden><h1>Une annonce</h1><details class="card"><summary>Scanner une étiquette</summary><input id="scan" type="file" accept="image/*" capture="environment"><p id="lecture" role="status">Analyse locale de la lumière et du code-barres selon ton appareil. Vérifie la marque et les défauts.</p><label>Code-barres GTIN<input id="gtin" inputmode="numeric" maxlength="14"></label><p>Seul le code est envoyé au ministère de l’Économie lors de la vérification.</p><button class="btn" id="verifierGTIN">Vérifier sur RappelConso</button><p id="rappel" role="status"></p><button class="btn" id="vision">Décrire avec l’IA locale si disponible</button></details><div id="n-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
+<section id="v-annonce" hidden><h1>Scanner un objet</h1><details class="card"><summary>Scanner une étiquette</summary><input id="scan" type="file" accept="image/*" capture="environment"><p id="lecture" role="status">Analyse locale de la lumière et du code-barres selon ton appareil. Vérifie la marque et les défauts.</p><label>Code-barres GTIN<input id="gtin" inputmode="numeric" maxlength="14"></label><p>Seul le code est envoyé au ministère de l’Économie lors de la vérification.</p><button class="btn" id="verifierGTIN">Vérifier sur RappelConso</button><p id="rappel" role="status"></p><button class="btn" id="vision">Décrire avec l’IA locale si disponible</button></details><div id="n-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
 <section id="v-releve" hidden><h1>Relevé du jour</h1><div id="r-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
 <section id="v-chercher" hidden><h1>À chercher</h1><div id="c-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
 <section id="v-carte" hidden><h1>Où acheter</h1><div id="k-top"></div><div id="k-map" class="map" role="application" aria-label="Carte des lieux où acheter"></div><div id="k-out"></div></section>
@@ -887,7 +966,7 @@ function renderJournal() {
   if (!etat.apports.length) h += '<div class="empty-wallet"><strong>Mon portefeuille</strong><p>Ajoute ton premier apport pour connaître ton budget disponible.</p></div>';
   else {
     const neg = b.disponible <= 0;
-    h += '<div class="card wallet-card' + (neg ? ' alert' : '') + '"><p class="grey">Tu peux dépenser</p><p class="big">' + eur(Math.max(0, b.disponible)) + '</p><p>Dans l\'idéal, pas plus de <b>' + eur(b.maxParArticle) + '</b> par article.</p><p class="grey">Ne dépasse jamais le disponible, tous frais compris.</p>'
+    h += '<div class="card wallet-card' + (neg ? ' alert' : '') + '"><p class="grey">Mon argent disponible</p><p class="big">' + eur(Math.max(0, b.disponible)) + '</p><p>Dans l\'idéal, pas plus de <b>' + eur(b.maxParArticle) + '</b> par article.</p><p class="grey">Ne dépasse jamais le disponible, tous frais compris.</p>'
       + '<details><summary><span>Pourquoi ?</span><span class="grey">Voir le calcul</span></summary><p class="why">En caisse : ' + eur(b.tresorerie) + '.</p><p class="why">On enlève : ' + eur(b.reserve) + ' (on n\'y touche pas), ' + eur(b.resteTransport) + ' (trajets à venir), ' + eur(b.resteMateriel) + ' (matériel à venir), ' + eur(b.cotisations) + ' (cotisations à payer).</p></details></div>';
     h += '<div class="balance-lines">' + [['En stock',b.stockImmobilise],['En attente',b.aRecevoir],['Remboursé',b.remboursements],['Bénéfice réalisé',b.benefice]].map(([label,value])=>'<div><span>'+label+'</span><b>'+eur(value)+'</b></div>').join('')+'</div>';
     for (const a of b.dorment) h += '<div class="card"><div class="row">' + signe('alerte') + '<p><b>' + esc(a.nom) + '</b> ne se vend pas depuis ' + config.securite.jours_avant_alerte_stock.valeur + ' jours. Vérifie la demande et les annonces comparables avant de modifier le prix.</p></div></div>';
@@ -900,6 +979,19 @@ function renderJournal() {
   if (etat.articles.length) { h += '<div class="card"><p class="grey">Mes articles</p>';
     for (const a of etat.articles.slice().reverse()) { const suiv = STATUTS[STATUTS.indexOf(a.statut) + 1];
       h += '<div class="art stock-folder"><div class="row" style="justify-content:space-between"><b>' + esc(a.nom) + '</b><span class="tag' + (a.statut === 'payé' ? ' ok' : '') + '">' + a.statut + '</span></div><p class="grey">Acheté ' + eur(a.achat.prix) + (a.vente ? ' · vendu ' + eur(a.vente.prix) : '') + '</p>';
+      const position = STATUTS.indexOf(a.statut);
+      if (position >= 0 && position < STATUTS.length - 1) {
+        const phases = ['Achat', 'Récupération', 'Photos', 'Publication', 'Vente', 'Expédition', 'Livraison', 'Encaissement'];
+        const debut = position < 4 ? 0 : 4;
+        h += '<details class="purchase-path"' + (position < 3 ? ' open' : '') + '><summary>' +
+          (debut ? 'Ma vente' : 'Mon achat') + '</summary><ol>';
+        for (let i = debut; i < debut + 4; i++) {
+          const state = i <= position ? 'done' : i === position + 1 ? 'next' : 'later';
+          h += '<li class="' + state + '"><span>' + phases[i] + '</span><small>' +
+            (state === 'done' ? 'Terminé' : state === 'next' ? 'Prochaine étape' : 'À venir') + '</small></li>';
+        }
+        h += '</ol></details>';
+      }
       if (!CLOUD) { const photo = photoStock(a.id); h += '<div class="stock-photo">' + (photo ? '<img alt="Photo de ton article" src="' + photo + '"><button type="button" class="btn" data-photo-remove="' + a.id + '">Retirer la photo</button>' : '') + '<label>Photo privée sur cet appareil<input type="file" accept="image/jpeg,image/png,image/webp" data-stock-photo="' + a.id + '"></label></div>'; }
       if (a.statut === 'en ligne') h += '<label for="v' + a.id + '">Vendu combien ? (€)<input id="v' + a.id + '" type="number" inputmode="decimal" min="0" step="0.5"></label><button type="button" class="btn go" data-vendre="' + a.id + '">C\'est vendu</button>';
       else if (suiv) h += '<button type="button" class="btn" data-avancer="' + a.id + '">C\'est ' + suiv + '</button>';
@@ -1802,7 +1894,7 @@ if (typeof document.createElement === 'function' && document.body?.append) {
   const title=home.querySelector('h1');
   const welcome=document.createElement('dialog');
   welcome.className='welcome';
-  welcome.innerHTML='<div><h1>Les Dionysiades</h1><p>Ton alliée pour acheter, revendre et suivre ton argent.</p></div><form method="dialog"><button class="go">Commencer →</button></form>';
+  welcome.innerHTML='<div><h1>Les Dionysiades</h1><small>— É P U R E &nbsp; 0 1 —</small><p>Ton alliée pour acheter, revendre et faire grandir ton argent.</p></div><form method="dialog"><button class="go">Commencer →</button></form>';
   document.body.append(welcome);
   const brand=document.querySelector('.app');
   brand.innerHTML='<a href="#bienvenue">Les Dionysiades</a>';
@@ -1866,7 +1958,7 @@ if (typeof document.createElement === 'function' && document.body?.append) {
     rotate(slide+(e.key==='ArrowRight'?1:-1));
     mission.querySelector('[data-offset="0"]').focus();
   });
-  title.innerHTML='Bonjour <span aria-hidden="true">✦</span>';
+  title.innerHTML='Bonjour Siana <span aria-hidden="true">✦</span>';
   title.setAttribute('aria-label','Aujourd’hui');
   home.querySelector('.quick').insertAdjacentHTML('afterend','<h2>Opportunités</h2>');
   scene.tabIndex=0;
@@ -1885,7 +1977,7 @@ if (typeof document.createElement === 'function' && document.body?.append) {
     let task='Vérifier une annonce', target='annonce', art='bag';
     if(pending){ task='Préparer l’expédition';target='journal';art='parcel'; }
     else if(b.aRecevoir>0){ task='Suivre le paiement';target='journal';art='wallet'; }
-    else if(!etat.apports.length){ task='Définir mon budget';target='journal';art='wallet'; }
+    else if(!etat.apports.length){ task='Définir mon budget';target='journal';art='bag'; }
     else if(preparation){
       task={'acheté':'Récupérer mon article','récupéré':'Photographier mon article','photographié':'Publier mon annonce'}[preparation.statut];
       target='journal';art=preparation.statut==='récupéré'?'camera':'bag';
@@ -1901,7 +1993,7 @@ if (typeof document.createElement === 'function' && document.body?.append) {
     mission.innerHTML='<div class="deck">'+actions.map(([label,route,photo,category],i)=>
       '<a class="hero '+photo+'" href="#'+route+'" '+(i===0&&!etat.apports.length?'data-budget':'')+'><span>'+category+'</span><strong>'+label+'</strong><i aria-hidden="true">→</i></a>').join('')+
       '</div><div class="steps">'+actions.map(([label],i)=>'<button data-slide="'+i+'" aria-label="'+label+'"></button>').join('')+'</div>'+
-      '<div class="metrics"><a href="#journal"><span>Disponible</span><b>'+money+'</b></a><a href="#journal"><span>En stock</span><b>'+b.nbEnStock+' article'+(b.nbEnStock===1?'':'s')+'</b></a></div>';
+      '<div class="metrics"><a href="#journal"><span>Mon argent</span><b>'+money+'</b></a><a href="#journal"><span>Mon stock</span><b>'+b.nbEnStock+' article'+(b.nbEnStock===1?'':'s')+'</b></a></div>';
     mission.querySelector('.hero.camera:last-child').onclick=()=>scanner.open=true;
     rotate(slide);
     coach.textContent=pending?'Une vente à expédier.':b.aRecevoir>0?eur(b.aRecevoir)+' en attente.':'Prête pour ta prochaine action ?';

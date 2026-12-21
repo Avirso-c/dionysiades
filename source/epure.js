@@ -32,7 +32,7 @@ if (typeof document.createElement === 'function' && document.body?.append) {
   const title=home.querySelector('h1');
   const welcome=document.createElement('dialog');
   welcome.className='welcome';
-  welcome.innerHTML='<div><h1>Les Dionysiades</h1><p>Ton alliée pour acheter, revendre et suivre ton argent.</p></div><form method="dialog"><button class="go">Commencer →</button></form>';
+  welcome.innerHTML='<div><h1>Les Dionysiades</h1><small>— É P U R E &nbsp; 0 1 —</small><p>Ton alliée pour acheter, revendre et faire grandir ton argent.</p></div><form method="dialog"><button class="go">Commencer →</button></form>';
   document.body.append(welcome);
   const brand=document.querySelector('.app');
   brand.innerHTML='<a href="#bienvenue">Les Dionysiades</a>';
@@ -96,7 +96,7 @@ if (typeof document.createElement === 'function' && document.body?.append) {
     rotate(slide+(e.key==='ArrowRight'?1:-1));
     mission.querySelector('[data-offset="0"]').focus();
   });
-  title.innerHTML='Bonjour <span aria-hidden="true">✦</span>';
+  title.innerHTML='Bonjour Siana <span aria-hidden="true">✦</span>';
   title.setAttribute('aria-label','Aujourd’hui');
   home.querySelector('.quick').insertAdjacentHTML('afterend','<h2>Opportunités</h2>');
   scene.tabIndex=0;
@@ -115,7 +115,7 @@ if (typeof document.createElement === 'function' && document.body?.append) {
     let task='Vérifier une annonce', target='annonce', art='bag';
     if(pending){ task='Préparer l’expédition';target='journal';art='parcel'; }
     else if(b.aRecevoir>0){ task='Suivre le paiement';target='journal';art='wallet'; }
-    else if(!etat.apports.length){ task='Définir mon budget';target='journal';art='wallet'; }
+    else if(!etat.apports.length){ task='Définir mon budget';target='journal';art='bag'; }
     else if(preparation){
       task={'acheté':'Récupérer mon article','récupéré':'Photographier mon article','photographié':'Publier mon annonce'}[preparation.statut];
       target='journal';art=preparation.statut==='récupéré'?'camera':'bag';
@@ -131,7 +131,7 @@ if (typeof document.createElement === 'function' && document.body?.append) {
     mission.innerHTML='<div class="deck">'+actions.map(([label,route,photo,category],i)=>
       '<a class="hero '+photo+'" href="#'+route+'" '+(i===0&&!etat.apports.length?'data-budget':'')+'><span>'+category+'</span><strong>'+label+'</strong><i aria-hidden="true">→</i></a>').join('')+
       '</div><div class="steps">'+actions.map(([label],i)=>'<button data-slide="'+i+'" aria-label="'+label+'"></button>').join('')+'</div>'+
-      '<div class="metrics"><a href="#journal"><span>Disponible</span><b>'+money+'</b></a><a href="#journal"><span>En stock</span><b>'+b.nbEnStock+' article'+(b.nbEnStock===1?'':'s')+'</b></a></div>';
+      '<div class="metrics"><a href="#journal"><span>Mon argent</span><b>'+money+'</b></a><a href="#journal"><span>Mon stock</span><b>'+b.nbEnStock+' article'+(b.nbEnStock===1?'':'s')+'</b></a></div>';
     mission.querySelector('.hero.camera:last-child').onclick=()=>scanner.open=true;
     rotate(slide);
     coach.textContent=pending?'Une vente à expédier.':b.aRecevoir>0?eur(b.aRecevoir)+' en attente.':'Prête pour ta prochaine action ?';

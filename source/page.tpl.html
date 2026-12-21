@@ -169,7 +169,7 @@ textarea,select{width:100%;padding:12px;border-radius:16px;background:#fffdf9;bo
 <div class="navb"><button type="button" id="prev" aria-label="Article précédent">‹</button><p id="pos" class="grey"></p><button type="button" id="next" aria-label="Article suivant">›</button></div>
 <div id="alertes" role="status"></div><div id="a-out"></div><div id="atelier"></div><details class="card"><summary>Guide pas à pas</summary><div id="guide"></div></details><button class="btn" id="notifier" hidden>Rappels à l’ouverture de l’accueil</button><p id="avis" role="status"></p></section>
 <section id="v-plan" hidden><h1>Mes étapes</h1><div id="p-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
-<section id="v-annonce" hidden><h1>Une annonce</h1><details class="card"><summary>Scanner une étiquette</summary><input id="scan" type="file" accept="image/*" capture="environment"><p id="lecture" role="status">Analyse locale de la lumière et du code-barres selon ton appareil. Vérifie la marque et les défauts.</p><label>Code-barres GTIN<input id="gtin" inputmode="numeric" maxlength="14"></label><p>Seul le code est envoyé au ministère de l’Économie lors de la vérification.</p><button class="btn" id="verifierGTIN">Vérifier sur RappelConso</button><p id="rappel" role="status"></p><button class="btn" id="vision">Décrire avec l’IA locale si disponible</button></details><div id="n-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
+<section id="v-annonce" hidden><h1>Scanner un objet</h1><details class="card"><summary>Scanner une étiquette</summary><input id="scan" type="file" accept="image/*" capture="environment"><p id="lecture" role="status">Analyse locale de la lumière et du code-barres selon ton appareil. Vérifie la marque et les défauts.</p><label>Code-barres GTIN<input id="gtin" inputmode="numeric" maxlength="14"></label><p>Seul le code est envoyé au ministère de l’Économie lors de la vérification.</p><button class="btn" id="verifierGTIN">Vérifier sur RappelConso</button><p id="rappel" role="status"></p><button class="btn" id="vision">Décrire avec l’IA locale si disponible</button></details><div id="n-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
 <section id="v-releve" hidden><h1>Relevé du jour</h1><div id="r-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
 <section id="v-chercher" hidden><h1>À chercher</h1><div id="c-out"></div><a class="ext" href="#aujourdhui">Retour</a></section>
 <section id="v-carte" hidden><h1>Où acheter</h1><div id="k-top"></div><div id="k-map" class="map" role="application" aria-label="Carte des lieux où acheter"></div><div id="k-out"></div></section>
@@ -338,7 +338,7 @@ function renderJournal() {
   if (!etat.apports.length) h += '<div class="empty-wallet"><strong>Mon portefeuille</strong><p>Ajoute ton premier apport pour connaître ton budget disponible.</p></div>';
   else {
     const neg = b.disponible <= 0;
-    h += '<div class="card wallet-card' + (neg ? ' alert' : '') + '"><p class="grey">Tu peux dépenser</p><p class="big">' + eur(Math.max(0, b.disponible)) + '</p><p>Dans l\'idéal, pas plus de <b>' + eur(b.maxParArticle) + '</b> par article.</p><p class="grey">Ne dépasse jamais le disponible, tous frais compris.</p>'
+    h += '<div class="card wallet-card' + (neg ? ' alert' : '') + '"><p class="grey">Mon argent disponible</p><p class="big">' + eur(Math.max(0, b.disponible)) + '</p><p>Dans l\'idéal, pas plus de <b>' + eur(b.maxParArticle) + '</b> par article.</p><p class="grey">Ne dépasse jamais le disponible, tous frais compris.</p>'
       + '<details><summary><span>Pourquoi ?</span><span class="grey">Voir le calcul</span></summary><p class="why">En caisse : ' + eur(b.tresorerie) + '.</p><p class="why">On enlève : ' + eur(b.reserve) + ' (on n\'y touche pas), ' + eur(b.resteTransport) + ' (trajets à venir), ' + eur(b.resteMateriel) + ' (matériel à venir), ' + eur(b.cotisations) + ' (cotisations à payer).</p></details></div>';
     h += '<div class="balance-lines">' + [['En stock',b.stockImmobilise],['En attente',b.aRecevoir],['Remboursé',b.remboursements],['Bénéfice réalisé',b.benefice]].map(([label,value])=>'<div><span>'+label+'</span><b>'+eur(value)+'</b></div>').join('')+'</div>';
     for (const a of b.dorment) h += '<div class="card"><div class="row">' + signe('alerte') + '<p><b>' + esc(a.nom) + '</b> ne se vend pas depuis ' + config.securite.jours_avant_alerte_stock.valeur + ' jours. Vérifie la demande et les annonces comparables avant de modifier le prix.</p></div></div>';
@@ -351,6 +351,19 @@ function renderJournal() {
   if (etat.articles.length) { h += '<div class="card"><p class="grey">Mes articles</p>';
     for (const a of etat.articles.slice().reverse()) { const suiv = STATUTS[STATUTS.indexOf(a.statut) + 1];
       h += '<div class="art stock-folder"><div class="row" style="justify-content:space-between"><b>' + esc(a.nom) + '</b><span class="tag' + (a.statut === 'payé' ? ' ok' : '') + '">' + a.statut + '</span></div><p class="grey">Acheté ' + eur(a.achat.prix) + (a.vente ? ' · vendu ' + eur(a.vente.prix) : '') + '</p>';
+      const position = STATUTS.indexOf(a.statut);
+      if (position >= 0 && position < STATUTS.length - 1) {
+        const phases = ['Achat', 'Récupération', 'Photos', 'Publication', 'Vente', 'Expédition', 'Livraison', 'Encaissement'];
+        const debut = position < 4 ? 0 : 4;
+        h += '<details class="purchase-path"' + (position < 3 ? ' open' : '') + '><summary>' +
+          (debut ? 'Ma vente' : 'Mon achat') + '</summary><ol>';
+        for (let i = debut; i < debut + 4; i++) {
+          const state = i <= position ? 'done' : i === position + 1 ? 'next' : 'later';
+          h += '<li class="' + state + '"><span>' + phases[i] + '</span><small>' +
+            (state === 'done' ? 'Terminé' : state === 'next' ? 'Prochaine étape' : 'À venir') + '</small></li>';
+        }
+        h += '</ol></details>';
+      }
       if (!CLOUD) { const photo = photoStock(a.id); h += '<div class="stock-photo">' + (photo ? '<img alt="Photo de ton article" src="' + photo + '"><button type="button" class="btn" data-photo-remove="' + a.id + '">Retirer la photo</button>' : '') + '<label>Photo privée sur cet appareil<input type="file" accept="image/jpeg,image/png,image/webp" data-stock-photo="' + a.id + '"></label></div>'; }
       if (a.statut === 'en ligne') h += '<label for="v' + a.id + '">Vendu combien ? (€)<input id="v' + a.id + '" type="number" inputmode="decimal" min="0" step="0.5"></label><button type="button" class="btn go" data-vendre="' + a.id + '">C\'est vendu</button>';
       else if (suiv) h += '<button type="button" class="btn" data-avancer="' + a.id + '">C\'est ' + suiv + '</button>';
