@@ -380,3 +380,7 @@ body .deck .hero:is(.bag,.shoe) {
 body .deck .hero:is(.bag,.shoe)::after { display:none }
 #lecture-auto li,#comparaisons li { padding-block: 8px }
 #lecture-auto li button,#comparaisons li button { margin-top: 6px; width: 100% }
+.photo-guide ol,.photo-guide ul { padding-inline-start: 22px }
+.photo-guide li { padding-block: 8px; overflow-wrap: anywhere }
+.photo-guide label.btn { display: grid; gap: 6px; justify-items: start; margin-block: 6px }
+.photo-guide input { max-width: 100% }
