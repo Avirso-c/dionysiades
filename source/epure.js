@@ -125,7 +125,7 @@ if (typeof document.createElement === 'function' && document.body?.append) {
     else if(!achatsAutorises(faites)){task='Terminer mes démarches';target='plan';}
     else if(b.disponible<=0){task='Vérifier mes dépenses';target='journal';art='wallet';}
     const money=etat.apports.length?eur(Math.max(0,b.disponible)):'À définir';
-    const actions=[[task,target,art,'Mission du jour'],['Explorer les pistes','chercher','shoe','Opportunités'],['Scanner un objet','annonce','camera','Vérification']];
+    const actions=[[task,target,art,'Mission du jour'],['Voir les offres','chercher','shoe','Opportunités'],['Scanner un objet','annonce','camera','Vérification']];
     const actionId=task+target;
     if(mission.dataset.task!==actionId)slide=0;
     mission.dataset.task=actionId;
@@ -139,7 +139,7 @@ if (typeof document.createElement === 'function' && document.body?.append) {
     const cards=[...document.querySelectorAll('#ring .piece')];
     cards.forEach((card,i)=>{
       const name=portant[i]?.nom||'';
-      card.dataset.art=/jouet/i.test(name)?'toys':/livre/i.test(name)?'books':/manteau|pull|vêtement/i.test(name)?'coat':'shell';
+      card.dataset.art=/jouet/i.test(name)?'toys':/livre/i.test(name)?'books':/^manteaux et doudounes$/i.test(name)?'coat':'neutre';
       card.setAttribute('aria-hidden',String(i!==devant));
     });
   }

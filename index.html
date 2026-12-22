@@ -545,6 +545,23 @@ body .deck .hero:is(.bag,.shoe)::after { display:none }
 .photo-guide li { padding-block: 8px; overflow-wrap: anywhere }
 .photo-guide label.btn { display: grid; gap: 6px; justify-items: start; margin-block: 6px }
 .photo-guide input { max-width: 100% }
+.camera-direct {
+  position: fixed; inset: 0; margin: auto; width: min(100%,560px);
+  height: 100dvh; max-width: 100%; max-height: 100dvh;
+  border: 0; padding: 0; background: #171321; color: white;
+}
+.camera-direct video { width: 100%; height: 100%; object-fit: contain }
+.camera-direct header,.camera-direct footer {
+  position: absolute; inset-inline: 0; padding: 16px;
+  background: #171321e8;
+}
+.camera-direct header { top: 0; padding-top: max(16px,env(safe-area-inset-top)) }
+.camera-direct footer { bottom: 0; padding-bottom: max(16px,env(safe-area-inset-bottom)) }
+.camera-direct button { min-height: 48px }
+.camera-direct footer button { width: 100% }
+body .piece[data-art="neutre"] {
+  background: radial-gradient(ellipse at 42% 20%,#855e82,#302941 65%,#211a31);
+}
 
 </style>
 </head>
@@ -1790,9 +1807,9 @@ function outils(){
   const b=bilan(etat,config,auj());
   const messages=[b.aRecevoir>0?'Paiements en attente · '+eur(b.aRecevoir):'',b.dorment.length?b.dorment.length+' annonce(s) à revoir':'',b.disponible<=0?'Aucun budget disponible pour acheter.':'',TENDANCES[0]?.date===auj()?'Veille du jour disponible.':''];
   elD('alertes').innerHTML=messages.filter(Boolean).map(x=>'<a class="sec" href="#journal">'+esc(x)+'</a>').join('');
-  elD('atelier').innerHTML='<details class="card"><summary>Chasseur · comparer mes annonces</summary><a class="btn go" href="#annonce" data-capture>Analyser une capture ou une photo</a><div id="comparaisons"></div><details><summary>Import avancé</summary><p>Importe tes observations autorisées en JSON. Les prix de revente sont des hypothèses. Priorité aux frais nuls, puis au gain estimé. Une vente indiquée par eBay ne prouve ni le montant final négocié ni son encaissement.</p><input type="file" id="chasse" accept=".json"></details><div id="choix" role="status"></div></details>'+
-  (role==='admin'?'<details class="card"><summary>Veilleur</summary><a class="btn" href="#chercher">Explorer les pistes</a><details><summary>Import avancé</summary><p>Vérifie les sources et les droits avant import. Un fichier JSON par date. '+(CLOUD?'Enregistrement partagé.':'Sur cet appareil uniquement.')+'</p><input type="file" id="veille" accept=".json"></details><p id="suiviVeille" role="status"></p></details>':'')+
-  '<details class="card"><summary>Mes repères commerciaux</summary><p>Compare la même référence, dans un état comparable. Une annonce disparue ne prouve aucune vente.</p><p>Demande une photo du numéro de modèle et des défauts. En cas de doute sur l’authenticité, passe.</p><p>Déduis transport, protection, emballage et charges de ton estimation. Vérifie le total au paiement.</p><p>Pour un retour, conserve le suivi et le justificatif du débit. Saisis séparément les frais perdus.</p><a class="sec" href="#releve">Faire un relevé</a><a class="sec" href="#plan">Mes démarches</a></details>';
+  elD('atelier').innerHTML='<details class="card"><summary>Prix repérés</summary><a class="btn go" href="#annonce" data-capture>Analyser une capture ou une photo</a><div id="comparaisons"></div><details><summary>Import avancé</summary><p>Importe tes observations autorisées en JSON. Les prix de revente sont des hypothèses. Priorité aux frais nuls, puis au gain estimé. Une vente indiquée par eBay ne prouve ni le montant final négocié ni son encaissement.</p><input type="file" id="chasse" accept=".json"></details><div id="choix" role="status"></div></details>'+
+  (role==='admin'?'<details class="card"><summary>Sources et réglages</summary><a class="btn" href="#chercher">Explorer les pistes</a><details><summary>Import avancé</summary><p>Vérifie les sources et les droits avant import. Un fichier JSON par date. '+(CLOUD?'Enregistrement partagé.':'Sur cet appareil uniquement.')+'</p><input type="file" id="veille" accept=".json"></details><p id="suiviVeille" role="status"></p></details>':'')+
+  '<details class="card"><summary>Conseils avant d’acheter</summary><p>Compare la même référence, dans un état comparable. Une annonce disparue ne prouve aucune vente.</p><p>Demande une photo du numéro de modèle et des défauts. En cas de doute sur l’authenticité, passe.</p><p>Déduis transport, protection, emballage et charges de ton estimation. Vérifie le total au paiement.</p><p>Pour un retour, conserve le suivi et le justificatif du débit. Saisis séparément les frais perdus.</p><a class="sec" href="#releve">Faire un relevé</a><a class="sec" href="#plan">Mes démarches</a></details>';
 }
 elD('atelier').addEventListener('change',async ev=>{
   const f=ev.target.files?.[0], mode=ev.target.id==='veille', out=elD(mode?'suiviVeille':'choix');
@@ -2112,7 +2129,7 @@ if (typeof document.createElement === 'function' && document.body?.append) {
     else if(!achatsAutorises(faites)){task='Terminer mes démarches';target='plan';}
     else if(b.disponible<=0){task='Vérifier mes dépenses';target='journal';art='wallet';}
     const money=etat.apports.length?eur(Math.max(0,b.disponible)):'À définir';
-    const actions=[[task,target,art,'Mission du jour'],['Explorer les pistes','chercher','shoe','Opportunités'],['Scanner un objet','annonce','camera','Vérification']];
+    const actions=[[task,target,art,'Mission du jour'],['Voir les offres','chercher','shoe','Opportunités'],['Scanner un objet','annonce','camera','Vérification']];
     const actionId=task+target;
     if(mission.dataset.task!==actionId)slide=0;
     mission.dataset.task=actionId;
@@ -2126,7 +2143,7 @@ if (typeof document.createElement === 'function' && document.body?.append) {
     const cards=[...document.querySelectorAll('#ring .piece')];
     cards.forEach((card,i)=>{
       const name=portant[i]?.nom||'';
-      card.dataset.art=/jouet/i.test(name)?'toys':/livre/i.test(name)?'books':/manteau|pull|vêtement/i.test(name)?'coat':'shell';
+      card.dataset.art=/jouet/i.test(name)?'toys':/livre/i.test(name)?'books':/^manteaux et doudounes$/i.test(name)?'coat':'neutre';
       card.setAttribute('aria-hidden',String(i!==devant));
     });
   }
@@ -2296,6 +2313,7 @@ if (typeof document.createElement === 'function' && document.body?.append) {
   globalThis.effacerLectures=()=>{
     generation++;
     versionGuide++;
+    if(camera.open)camera.close();
     dossier=[];
     guide.querySelectorAll('input').forEach(input=>input.value='');
     guide.querySelectorAll('[data-nom-angle]').forEach(label=>label.textContent='À prendre');
@@ -2377,6 +2395,76 @@ if (typeof document.createElement === 'function' && document.body?.append) {
       if(version===versionGuide)lanceur.disabled=false;
     }
   });
+
+  const camera = document.createElement('dialog');
+  camera.className='camera-direct';
+  camera.innerHTML='<video autoplay muted playsinline></video><header><p data-consigne aria-live="polite"></p><button type="button" class="btn" data-fermer>Fermer</button></header><footer><button type="button" class="btn go" data-declencher>Prendre la photo</button></footer>';
+  document.body.append(camera);
+  const video=camera.querySelector('video');
+  const consigne=camera.querySelector('[data-consigne]');
+  const declencheur=camera.querySelector('[data-declencher]');
+  let flux, ouverture=0, angle=0;
+  function arreterCamera(){
+    ouverture++;
+    flux?.getTracks().forEach(piste=>piste.stop());
+    flux=null;
+    video.srcObject=null;
+  }
+  camera.addEventListener('close',arreterCamera);
+  camera.querySelector('[data-fermer]').onclick=()=>camera.close();
+  async function ouvrirCamera(){
+    if(camera.open)return;
+    guide.open=true;
+    angle=angles.findIndex((_,i)=>!dossier[i]);
+    if(angle<0){lanceur.focus();return;}
+    camera.showModal();
+    consigne.textContent='Autorise l’appareil photo.';
+    declencheur.disabled=true;
+    const tentative=++ouverture;
+    try {
+      const nouveau=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+      if(tentative!==ouverture || !camera.open){nouveau.getTracks().forEach(piste=>piste.stop());return;}
+      flux=nouveau;
+      video.srcObject=flux;
+      await video.play();
+      if(tentative!==ouverture)return;
+      consigne.textContent=(angle+1)+' / '+angles.length+' · '+angles[angle][0]+' — '+angles[angle][1];
+      declencheur.disabled=false;
+    } catch {
+      if(tentative!==ouverture)return;
+      camera.close();
+      etatGuide.textContent='Caméra indisponible. Ajoute les photos ci-dessous.';
+    }
+  }
+  declencheur.onclick=async()=>{
+    if(!video.videoWidth)return;
+    declencheur.disabled=true;
+    const tentative=ouverture;
+    const cadre=document.createElement('canvas');
+    const facteur=Math.min(1,1800/video.videoWidth);
+    cadre.width=Math.round(video.videoWidth*facteur);
+    cadre.height=Math.round(video.videoHeight*facteur);
+    cadre.getContext('2d').drawImage(video,0,0,cadre.width,cadre.height);
+    const photo=await new Promise(ok=>cadre.toBlob(ok,'image/jpeg',.88));
+    if(tentative!==ouverture || !camera.open)return;
+    if(!photo){declencheur.disabled=false;return;}
+    const transfert=new DataTransfer();
+    transfert.items.add(new File([photo],'angle-'+angle+'.jpg',{type:'image/jpeg'}));
+    const input=guide.querySelector('[data-angle="'+angle+'"]');
+    input.files=transfert.files;
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+    angle=angles.findIndex((_,i)=>!dossier[i]);
+    if(angle<0){camera.close();lanceur.click();return;}
+    consigne.textContent=(angle+1)+' / '+angles.length+' · '+angles[angle][0]+' — '+angles[angle][1];
+    declencheur.disabled=false;
+  };
+  document.addEventListener('click',e=>{
+    if(e.target.closest('.quick a[href="#annonce"],#v-carte [data-capture],.hero[href="#annonce"]')) {
+      if(!navigator.mediaDevices?.getUserMedia){guide.open=true;return;}
+      ouvrirCamera();
+    }
+  });
+  window.addEventListener('pagehide',arreterCamera);
 
   async function analyser(entree, id=++generation, index=0, total=1) {
     infos.textContent='Lecture sur cet appareil… '+(index+1)+' / '+total;

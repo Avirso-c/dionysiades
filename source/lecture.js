@@ -93,6 +93,7 @@ if (typeof document.createElement === 'function' && document.body?.append) {
   globalThis.effacerLectures=()=>{
     generation++;
     versionGuide++;
+    if(camera.open)camera.close();
     dossier=[];
     guide.querySelectorAll('input').forEach(input=>input.value='');
     guide.querySelectorAll('[data-nom-angle]').forEach(label=>label.textContent='À prendre');
@@ -174,6 +175,76 @@ if (typeof document.createElement === 'function' && document.body?.append) {
       if(version===versionGuide)lanceur.disabled=false;
     }
   });
+
+  const camera = document.createElement('dialog');
+  camera.className='camera-direct';
+  camera.innerHTML='<video autoplay muted playsinline></video><header><p data-consigne aria-live="polite"></p><button type="button" class="btn" data-fermer>Fermer</button></header><footer><button type="button" class="btn go" data-declencher>Prendre la photo</button></footer>';
+  document.body.append(camera);
+  const video=camera.querySelector('video');
+  const consigne=camera.querySelector('[data-consigne]');
+  const declencheur=camera.querySelector('[data-declencher]');
+  let flux, ouverture=0, angle=0;
+  function arreterCamera(){
+    ouverture++;
+    flux?.getTracks().forEach(piste=>piste.stop());
+    flux=null;
+    video.srcObject=null;
+  }
+  camera.addEventListener('close',arreterCamera);
+  camera.querySelector('[data-fermer]').onclick=()=>camera.close();
+  async function ouvrirCamera(){
+    if(camera.open)return;
+    guide.open=true;
+    angle=angles.findIndex((_,i)=>!dossier[i]);
+    if(angle<0){lanceur.focus();return;}
+    camera.showModal();
+    consigne.textContent='Autorise l’appareil photo.';
+    declencheur.disabled=true;
+    const tentative=++ouverture;
+    try {
+      const nouveau=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+      if(tentative!==ouverture || !camera.open){nouveau.getTracks().forEach(piste=>piste.stop());return;}
+      flux=nouveau;
+      video.srcObject=flux;
+      await video.play();
+      if(tentative!==ouverture)return;
+      consigne.textContent=(angle+1)+' / '+angles.length+' · '+angles[angle][0]+' — '+angles[angle][1];
+      declencheur.disabled=false;
+    } catch {
+      if(tentative!==ouverture)return;
+      camera.close();
+      etatGuide.textContent='Caméra indisponible. Ajoute les photos ci-dessous.';
+    }
+  }
+  declencheur.onclick=async()=>{
+    if(!video.videoWidth)return;
+    declencheur.disabled=true;
+    const tentative=ouverture;
+    const cadre=document.createElement('canvas');
+    const facteur=Math.min(1,1800/video.videoWidth);
+    cadre.width=Math.round(video.videoWidth*facteur);
+    cadre.height=Math.round(video.videoHeight*facteur);
+    cadre.getContext('2d').drawImage(video,0,0,cadre.width,cadre.height);
+    const photo=await new Promise(ok=>cadre.toBlob(ok,'image/jpeg',.88));
+    if(tentative!==ouverture || !camera.open)return;
+    if(!photo){declencheur.disabled=false;return;}
+    const transfert=new DataTransfer();
+    transfert.items.add(new File([photo],'angle-'+angle+'.jpg',{type:'image/jpeg'}));
+    const input=guide.querySelector('[data-angle="'+angle+'"]');
+    input.files=transfert.files;
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+    angle=angles.findIndex((_,i)=>!dossier[i]);
+    if(angle<0){camera.close();lanceur.click();return;}
+    consigne.textContent=(angle+1)+' / '+angles.length+' · '+angles[angle][0]+' — '+angles[angle][1];
+    declencheur.disabled=false;
+  };
+  document.addEventListener('click',e=>{
+    if(e.target.closest('.quick a[href="#annonce"],#v-carte [data-capture],.hero[href="#annonce"]')) {
+      if(!navigator.mediaDevices?.getUserMedia){guide.open=true;return;}
+      ouvrirCamera();
+    }
+  });
+  window.addEventListener('pagehide',arreterCamera);
 
   async function analyser(entree, id=++generation, index=0, total=1) {
     infos.textContent='Lecture sur cet appareil… '+(index+1)+' / '+total;
