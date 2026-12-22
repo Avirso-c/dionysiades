@@ -1,0 +1,66 @@
+# Bien démarrer
+Mes démarches|plan|Vérifie les formalités applicables avant de commencer. Ouvre les sources officielles du plan.
+Mon identifiant professionnel|plan|Vérifie le numéro sur ton justificatif avant de cocher cette étape.
+Déclaration de revente|plan|Vérifie avec la préfecture si ton activité est concernée. Conserve sa réponse.
+Compte de vente|plan|Vérifie les conditions professionnelles de la plateforme choisie.
+Premier apport|journal:apport|Inscris uniquement ce que tu as déjà mis en caisse.
+Budget disponible|journal|Pars du disponible après réserves. Les paiements attendus restent séparés.
+Préparer le matériel|journal:materiel|Note le coût payé et le nom du matériel. Ne déduis pas deux fois le même achat.
+Trajet payé|journal:transport|Note le montant réellement dépensé. Pour un trajet partagé, saisis une seule dépense.
+Autres frais|journal:autre|Précise le motif et la référence de l’article concerné.
+Mes prochaines tâches|aujourdhui|Repère les articles à publier et les colis à expédier.
+# Repérer une occasion
+Dernière veille|chercher|Vérifie la date avant d’utiliser une piste historique.
+Comprendre le score|chercher|Déplie le calcul et distingue le signal initial de tes observations.
+Consulter une source|chercher|Vérifie la période, le pays et la méthode de collecte.
+Relevé de prix|releve|Note le prix demandé pour une référence comparable, hors frais.
+Mesurer l’offre|releve|Compte uniquement les articles dans un état et un format comparables.
+Mesurer l’intérêt|releve|Les favoris indiquent un intérêt. Ils ne prouvent aucun paiement.
+Vérifier la médiane|chercher|Écarte les lots ou accessoires vendus seuls avant de comparer.
+Importer mes pistes|aujourdhui:chasse|Utilise des liens datés que tu as le droit de réutiliser. Indique les frais même nuls.
+Recherche libre|annonce|Saisis directement le nom de ton choix, même en dehors de la veille.
+Partager un lien|annonce|Depuis la fiche de la plateforme, partage le lien vers la PWA installée ou colle-le dans le champ prévu.
+# Organiser une sortie
+Toutes les adresses|carte:tout|Consulte la date de collecte et contrôle les horaires avant de partir.
+Vide-greniers|carte:evenement|Vérifie les dates de l’événement et les éventuelles annulations.
+Lieux solidaires|carte:solidaire|Vérifie les conditions de vente et la possibilité d’obtenir une preuve d’achat.
+Friperies|carte:friperie|Contrôle les coutures, les taches et les étiquettes à la lumière du jour.
+Petite enfance|carte:bebe|Vérifie la référence et les rappels de sécurité. Écarte tout article douteux.
+Budget de sortie|carte|Garde la somme prévue pour le retour et les dépenses déjà engagées.
+Distance|carte|Active la localisation uniquement si tu souhaites trier par proximité.
+Itinéraire|carte|Ouvre la fiche du lieu et vérifie le dernier transport de retour.
+Noter une visite|carte|Sur la fiche, confirme ta visite après le passage.
+Achat sur place|carte|Utilise la fiche du lieu pour reprendre son nom dans le journal.
+# Vérifier et négocier
+Scanner une étiquette|annonce:scan|Cadre le code en entier sans reflet. Vérifie le résultat sur l’objet.
+Marque et modèle|annonce:scan|Compare les références sur la boîte et sur le produit.
+État réel|annonce:scan|Photographie les coins, les défauts et les pièces manquantes.
+Authenticité|annonce|Demande la preuve d’origine. Une photo seule ne garantit rien.
+Coût complet|annonce|Inclus le port et les autres frais. Vérifie les frais Vinted estimés au paiement.
+Hypothèse de revente|annonce|Privilégie une vente confirmée comparable. Un prix affiché reste une hypothèse.
+Prix plafond|annonce|Contrôle le total frais inclus. Renonce si le total dépasse ton disponible.
+Première offre|annonce|Renseigne l’ancienneté réelle et relis le message avant de le copier.
+Contre-proposition|annonce|Refais le calcul avec le prix proposé et les frais à jour.
+Décider de passer|annonce|Si le vendeur refuse une vérification importante, laisse tomber.
+# Préparer et vendre
+Enregistrer un achat|journal:achat|Note le montant débité avec les frais, le vendeur et le coût prévu de revente.
+Réception de l’achat|journal|Vérifie le contenu avant de confirmer la récupération.
+Photo privée|journal|Ajoute une photo du stock en mode local. Évite les étiquettes avec adresse.
+Préparer les photos|journal|Montre face, dos, détails et défauts. Retire les données personnelles.
+Rédiger le titre|journal|Nomme précisément le produit, son modèle et sa taille.
+Décrire l’état|journal|Complète le brouillon avec les mesures et les défauts constatés.
+Prix de publication|chercher|Compare ton article à des références proches avant de fixer le prix affiché.
+Mettre en ligne|journal|Publie manuellement puis confirme que la fiche est visible.
+Stock dormant|journal|Vérifie les vues, le titre et la première photo avant de réduire ton prix.
+Confirmer une vente|journal|Entre le montant convenu et retire les annonces en double. Attends le paiement avant de réinvestir.
+# Livrer et encaisser
+Préparer le colis|journal|Protège l’article et vérifie le poids du colis fermé.
+Déposer le colis|journal|Garde le reçu daté avant de confirmer l’expédition.
+Suivre la livraison|journal|Contrôle la livraison auprès du transporteur avant de changer le statut.
+Argent attendu|journal|Compare le solde en attente aux paiements de la plateforme.
+Encaisser|journal|Vérifie le crédit effectif. Note séparément les frais perdus non intégrés au calcul.
+Annuler une vente|journal|Confirme l’annulation avant paiement seulement si tu as encore ou déjà récupéré l’article.
+Rembourser une partie|journal|Saisis le nouveau débit confirmé, sans cumuler les débits précédents.
+Retour complet|journal|Coche la réception uniquement si l’article est revenu et le solde entièrement remboursé.
+Retour différé|journal|Après remboursement total, réintègre l’article à réception sans nouveau débit.
+Frais de retour|journal:autre|Enregistre seulement les frais supplémentaires réellement payés.

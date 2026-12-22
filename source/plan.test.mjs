@@ -1,0 +1,16 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { ETAPES, AVANT_ACHAT, prochaineEtape, achatsAutorises, avancement, valider } from './plan.mjs';
+import { config } from './calc.mjs';
+test('identifiants uniques', () => assert.equal(new Set(ETAPES.map((e) => e.id)).size, ETAPES.length));
+test('titres de 10 mots maximum', () => { for (const e of ETAPES) assert.ok(e.titre.split(/\s+/).length <= 10, e.titre); });
+test('chaque étape dit pourquoi, le coût et le temps', () => { for (const e of ETAPES) { assert.ok(e.pourquoi, e.id); assert.ok(e.cout || e.coutTexte, e.id); assert.ok(e.minutes > 0, e.id); } });
+test('pourquoi en 12 mots maximum', () => { for (const e of ETAPES) assert.ok(e.pourquoi.split(/\s+/).length <= 12, e.pourquoi); });
+test('les coûts chiffrés existent dans la config', () => { for (const e of ETAPES) if (e.cout) assert.ok(Number.isFinite(config[e.cout[0]][e.cout[1]].valeur), e.id); });
+test('les démarches légales passent avant tout achat', () => { const i = (id) => ETAPES.findIndex((e) => e.id === id);
+  for (const id of AVANT_ACHAT) assert.ok(i(id) < i('achat1'), id); });
+test('achats bloqués tant que les 4 démarches ne sont pas faites', () => { assert.equal(achatsAutorises([]), false);
+  assert.equal(achatsAutorises(['entreprise', 'siret', 'declaration']), false); assert.equal(achatsAutorises(AVANT_ACHAT), true); });
+test('prochaine étape et avancement', () => { assert.equal(prochaineEtape([]).id, 'entreprise'); assert.equal(prochaineEtape(['entreprise']).id, 'siret');
+  assert.equal(prochaineEtape(ETAPES.map((e) => e.id)), null); assert.deepEqual(avancement(['entreprise', 'siret', 'declaration']), { faites: 3, total: 15, pct: 20 }); });
+test('impossible de sauter une étape', () => { assert.throws(() => valider([], 'vintedpro')); assert.deepEqual(valider([], 'entreprise'), ['entreprise']); });
+test('4 semaines, dans l\'ordre', () => { const s = ETAPES.map((e) => e.semaine); assert.deepEqual([...s].sort((a, b) => a - b), s); assert.deepEqual([...new Set(s)], [1, 2, 3, 4]); });

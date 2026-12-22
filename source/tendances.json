@@ -1,0 +1,65 @@
+[
+ {
+  "nom": "Jouets et jeux en bon état",
+  "score": 85,
+  "raison": "Noël approche et l'occasion s'offre de plus en plus",
+  "confiance": "forte",
+  "source": "https://www.economiematin.fr/?p=238267",
+  "date": "2026-11-26",
+  "recherche": "jeu de société"
+ },
+ {
+  "nom": "Livres, BD, jeux vidéo",
+  "score": 80,
+  "raison": "Cadeaux d'occasion les plus acceptés",
+  "confiance": "forte",
+  "source": "https://www.ipsos.com/fr-fr/un-francais-sur-trois-utilise-lia-pour-preparer-ses-achats-de-noel",
+  "date": "2026-11-26",
+  "recherche": "BD"
+ },
+ {
+  "nom": "Pulls, sweats, mailles",
+  "score": 70,
+  "raison": "Ce qui se porte en hiver part en décembre",
+  "confiance": "moyenne",
+  "source": "https://friptadium.com/blogs/actualites/vendre-vinted-noel-strategie-revendeur",
+  "date": "2026-11-26",
+  "recherche": "pull laine"
+ },
+ {
+  "nom": "Jeans et pantalons de marque",
+  "score": 65,
+  "raison": "Très achetés d'occasion toute l'année",
+  "confiance": "moyenne",
+  "source": "https://fashionunited.fr/actualite/retail/vinted-est-le-plus-grand-detaillant-de-mode-en-france/2025051538119",
+  "date": "2026-11-26",
+  "recherche": "jean"
+ },
+ {
+  "nom": "Tenues de fête",
+  "score": 60,
+  "raison": "La demande monte avant les réveillons",
+  "confiance": "faible",
+  "source": "https://fripio.app/blog/vendre-noel-fetes-vinted-2026",
+  "date": "2026-11-26",
+  "recherche": "robe de soirée"
+ },
+ {
+  "nom": "Vêtements d'enfants chauds",
+  "score": 55,
+  "raison": "Besoin de saison, à la bonne taille",
+  "confiance": "faible",
+  "source": "https://vintedcrm.com/ressources/quoi-vendre-vinted-automne-hiver-2026/",
+  "date": "2026-11-26",
+  "recherche": "manteau enfant"
+ },
+ {
+  "nom": "Manteaux et doudounes",
+  "score": 40,
+  "raison": "Demande forte mais trop chers et encombrants pour elle",
+  "confiance": "moyenne",
+  "source": "https://friptadium.com/pages/calendrier-meilleures-periodes-vente",
+  "date": "2026-11-26",
+  "recherche": "doudoune"
+ }
+]
